@@ -59,32 +59,70 @@ func invokeScorer(ctx context.Context, api *openapi.Client, functionID map[strin
 	return https.DecodeJSON[json.RawMessage](api.Client.Do(req)) //nolint:bodyclose // false positive: DecodeJSON closes the body
 }
 
-// decodeRemoteScore reads a bare number or a {name, score, metadata} object.
-// A null score means the scorer skipped the case.
+// decodeRemoteScore reads any ScoreResult form (see openapi/spec.json): a
+// number or boolean, a {name, score, metadata} object, an array of named
+// scores, or null. A null score skips the case rather than recording 0.
 func decodeRemoteScore(name string, output json.RawMessage) (eval.Scores, error) {
-	// Checked first: json.Unmarshal treats null as a no-op, which would read as 0.
-	if bytes.Equal(bytes.TrimSpace(output), []byte("null")) {
-		return nil, fmt.Errorf("scorer returned null")
-	}
-
-	var number float64
-	if err := json.Unmarshal(output, &number); err == nil {
-		return eval.Scores{{Name: name, Score: number}}, nil
-	}
-
-	var obj struct {
-		Name     string         `json:"name"`
-		Score    *float64       `json:"score"`
-		Metadata map[string]any `json:"metadata"`
-	}
-	if err := json.Unmarshal(output, &obj); err != nil {
-		return nil, fmt.Errorf("unexpected scorer output: %s", output)
-	}
-	if obj.Score == nil {
+	trimmed := bytes.TrimSpace(output)
+	switch {
+	case bytes.Equal(trimmed, []byte("null")):
 		return eval.Scores{}, nil
+	case len(trimmed) > 0 && trimmed[0] == '[':
+		var items []scoreObject
+		if err := json.Unmarshal(trimmed, &items); err != nil {
+			return nil, fmt.Errorf("unexpected scorer output: %s", output)
+		}
+		scores := eval.Scores{}
+		for _, item := range items {
+			if item.Name == "" {
+				return nil, fmt.Errorf("scorer returned a score without a name: %s", output)
+			}
+			scores = append(scores, item.toScores(item.Name)...)
+		}
+		return scores, nil
+	case len(trimmed) > 0 && trimmed[0] == '{':
+		var obj scoreObject
+		if err := json.Unmarshal(trimmed, &obj); err != nil {
+			return nil, fmt.Errorf("unexpected scorer output: %s", output)
+		}
+		if obj.Name != "" {
+			name = obj.Name
+		}
+		return obj.toScores(name), nil
+	default:
+		var value scoreValue
+		if err := json.Unmarshal(trimmed, &value); err != nil {
+			return nil, fmt.Errorf("unexpected scorer output: %s", output)
+		}
+		return scoreObject{Score: &value}.toScores(name), nil
 	}
-	if obj.Name != "" {
-		name = obj.Name
+}
+
+type scoreObject struct {
+	Name     string         `json:"name"`
+	Score    *scoreValue    `json:"score"` // nil when null or missing
+	Metadata map[string]any `json:"metadata"`
+}
+
+func (o scoreObject) toScores(name string) eval.Scores {
+	if o.Score == nil {
+		return eval.Scores{}
 	}
-	return eval.Scores{{Name: name, Score: *obj.Score, Metadata: obj.Metadata}}, nil
+	return eval.Scores{{Name: name, Score: float64(*o.Score), Metadata: o.Metadata}}
+}
+
+// scoreValue is a number or a boolean, where true is 1 and false is 0.
+type scoreValue float64
+
+func (v *scoreValue) UnmarshalJSON(data []byte) error {
+	var b bool
+	if err := json.Unmarshal(data, &b); err == nil {
+		if b {
+			*v = 1
+		} else {
+			*v = 0
+		}
+		return nil
+	}
+	return json.Unmarshal(data, (*float64)(v))
 }
