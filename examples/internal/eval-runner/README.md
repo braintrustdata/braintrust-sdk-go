@@ -92,6 +92,10 @@ Then:
    > The playground has no free-form "paste inline" box — data comes from a dataset. Don't paste
    > the JSON into the `model` parameter field: that's a task parameter, not the dataset.
 4. **Run.**
+5. **Run selected rows**: tick one or more rows and click **Run N rows**. The playground sends
+   just those rows inline instead of the whole dataset. Each row still carries its dataset row ID,
+   `_xact_id` and dataset ID, and the runner logs them as the result's `origin`. That's how the
+   playground matches each result to its row and marks the row finished.
 
 #### Trying the prompt parameter
 

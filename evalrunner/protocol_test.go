@@ -15,12 +15,15 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	sdktrace "go.opentelemetry.io/otel/sdk/trace"
 
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
 	"github.com/braintrustdata/braintrust-sdk-go/internal/auth"
 	"github.com/braintrustdata/braintrust-sdk-go/internal/https"
+	"github.com/braintrustdata/braintrust-sdk-go/internal/oteltest"
 	"github.com/braintrustdata/braintrust-sdk-go/internal/vcr"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
+	"github.com/braintrustdata/braintrust-sdk-go/openapi"
 	"github.com/braintrustdata/braintrust-sdk-go/prompt"
 )
 
@@ -561,4 +564,91 @@ func registerPromptEcho(r *Runner) {
 			},
 		},
 	})
+}
+
+// "Run N rows" in the playground sends the selected dataset rows inline rather
+// than a dataset_id, in exactly this shape (see the app's playx.tsx). The
+// playground marks a row finished only when the logged eval span carries an
+// origin pointing at that row, so the row ID, _xact_id and dataset ID must all
+// survive into both the span and the progress event. See issue #302.
+func TestEvalMode_InlinePlaygroundRowsKeepTheirDatasetOrigin(t *testing.T) {
+	bt := startFakeBT(t)
+
+	// The experiment is linked to the source dataset, so it must really exist.
+	ctx := context.Background()
+	sess, err := vcrSession(t)(ctx)
+	require.NoError(t, err)
+	project, err := https.DecodeJSON[struct{ ID string }](sess.api.PostProject(ctx, openapi.CreateProject{Name: "go-sdk-tests"})) //nolint:bodyclose // DecodeJSON closes the body
+	require.NoError(t, err)
+	dataset, err := https.DecodeJSON[struct{ ID string }](sess.api.PostDatasetWithBody(ctx, "application/json", //nolint:bodyclose // DecodeJSON closes the body
+		strings.NewReader(`{"project_id":"`+project.ID+`","name":"evalrunner-inline-rows"}`)))
+	require.NoError(t, err)
+	t.Cleanup(func() {
+		if resp, err := sess.api.DeleteDatasetId(context.Background(), dataset.ID); err == nil { //nolint:usetesting // cleanup runs after the test ends
+			_ = resp.Body.Close()
+		}
+	})
+
+	origin := map[string]any{
+		"object_type": "dataset",
+		"object_id":   dataset.ID,
+		"id":          "row-apple",
+		"_xact_id":    "1000196",
+		"created":     "1796317278610",
+	}
+	requestJSON, err := json.Marshal(map[string]any{
+		"name":       "food-classifier",
+		"parameters": map[string]any{"model": "strict"},
+		"data": map[string]any{
+			"data": []map[string]any{{
+				"input":     "apple",
+				"expected":  "fruit",
+				"id":        "row-apple",
+				"_xact_id":  "1000196",
+				"created":   "1796317278610",
+				"origin":    origin,
+				"upsert_id": "a3c1e2d4-0b5f-4c6e-8d7a-9f1e2b3c4d5e",
+			}},
+			"source_dataset_id": dataset.ID,
+		},
+	})
+	require.NoError(t, err)
+
+	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_DEV_MODE":         "eval",
+		"BT_EVAL_DEV_REQUEST_JSON": string(requestJSON),
+		"BT_EVAL_SSE_SOCK":         bt.sockPath,
+	})
+	r.newSession = func(context.Context) (*session, error) { return sess, nil }
+	tp, exporter := oteltest.Setup(t)
+	r.tracerProvider = tp.(*sdktrace.TracerProvider)
+	registerFoodClassifier(r)
+
+	require.NoError(t, Run(ctx, r))
+
+	// The progress event lets the playground stream output into the right cell.
+	var progress progressEvent
+	require.NoError(t, json.Unmarshal([]byte(firstFrame(t, bt.collected(t), "progress").data), &progress))
+	assert.Equal(t, origin, progress.Origin)
+
+	// The logged span is what the playground reads to mark the row finished.
+	var evalSpan *oteltest.Span
+	for _, s := range exporter.Flush() {
+		if s.Name() == "eval" {
+			evalSpan = &s
+		}
+	}
+	require.NotNil(t, evalSpan, "expected an eval span")
+	evalSpan.AssertJSONAttrEquals("braintrust.origin", origin)
+}
+
+// Without source_dataset_id, the dataset ID comes from the rows' origin.
+func TestParseInlineData_FallsBackToOriginDatasetID(t *testing.T) {
+	const datasetID = "8d3f1c2e-5b7a-4e1f-9c3d-2a6b8e0f4d11"
+	impl := &registeredEvalImpl[string, string]{}
+	ds, err := impl.parseInlineData(json.RawMessage(
+		`[{"input":"apple","id":"row-1","_xact_id":"42","origin":{"object_type":"dataset","object_id":"`+datasetID+`","id":"row-1"}}]`,
+	), "")
+	require.NoError(t, err)
+	assert.Equal(t, datasetID, ds.ID())
 }

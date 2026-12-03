@@ -297,7 +297,7 @@ func (r *registeredEvalImpl[I, R]) resolveDataset(ctx context.Context, cfg *eval
 	}
 
 	if len(data.Data) > 0 {
-		return r.parseInlineData(data.Data)
+		return r.parseInlineData(data.Data, data.SourceDatasetID)
 	}
 
 	if cfg.session == nil {
@@ -321,23 +321,51 @@ func (r *registeredEvalImpl[I, R]) resolveDataset(ctx context.Context, cfg *eval
 	})
 }
 
-// parseInlineData unmarshals raw JSON into typed Cases.
-func (r *registeredEvalImpl[I, R]) parseInlineData(raw json.RawMessage) (eval.Dataset[I, R], error) {
-	var rawItems []json.RawMessage
-	if err := json.Unmarshal(raw, &rawItems); err != nil {
-		return nil, fmt.Errorf("failed to parse inline data array: %w", err)
+// inlineRow is one row of inline data. eval.Case has no JSON tags, so most
+// fields decode by name, but "_xact_id" never matches Case.XactID by itself.
+// The playground's "Run N rows" sends rows copied from a dataset with that
+// field and an origin pointing back at the dataset.
+type inlineRow[I, R any] struct {
+	eval.Case[I, R]
+	XactID string `json:"_xact_id"`
+	Origin *struct {
+		ObjectType string `json:"object_type"`
+		ObjectID   string `json:"object_id"`
+	} `json:"origin"`
+}
+
+// inlineDataset is a set of inline rows copied from a saved dataset. Reporting
+// that dataset's ID links results back to their rows (the playground marks a
+// row finished only when its logged span carries that origin) and links the
+// experiment to the dataset, the same as running the whole dataset.
+type inlineDataset[I, R any] struct {
+	eval.Dataset[I, R]
+	id string
+}
+
+func (d *inlineDataset[I, R]) ID() string { return d.id }
+
+// parseInlineData unmarshals raw JSON into typed Cases. sourceDatasetID names
+// the dataset the rows came from; when empty, the rows' own dataset origin is
+// used instead.
+func (r *registeredEvalImpl[I, R]) parseInlineData(raw json.RawMessage, sourceDatasetID string) (eval.Dataset[I, R], error) {
+	var rows []inlineRow[I, R]
+	if err := json.Unmarshal(raw, &rows); err != nil {
+		return nil, fmt.Errorf("failed to parse inline data: %w", err)
 	}
 
-	cases := make([]eval.Case[I, R], 0, len(rawItems))
-	for i, item := range rawItems {
-		var c eval.Case[I, R]
-		if err := json.Unmarshal(item, &c); err != nil {
-			return nil, fmt.Errorf("failed to parse case %d: %w", i, err)
+	datasetID := sourceDatasetID
+	cases := make([]eval.Case[I, R], 0, len(rows))
+	for _, row := range rows {
+		c := row.Case
+		c.XactID = row.XactID
+		if datasetID == "" && row.Origin != nil && row.Origin.ObjectType == "dataset" {
+			datasetID = row.Origin.ObjectID
 		}
 		cases = append(cases, c)
 	}
 
-	return eval.NewDataset(cases), nil
+	return &inlineDataset[I, R]{Dataset: eval.NewDataset(cases), id: datasetID}, nil
 }
 
 // scoreAccumulator averages each score across the cases that produced it.
