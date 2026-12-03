@@ -464,6 +464,80 @@ func TestEvalMode_PartialScorerFailureKeepsHealthyScores(t *testing.T) {
 	assert.Equal(t, 2, doneCount, "each scored case should emit a done frame")
 }
 
+// Scorers the user adds in the playground arrive in the request's scores
+// field. They must run alongside the eval's own scorers, or their columns stay
+// pending. https://github.com/braintrustdata/braintrust-sdk-go/issues/302
+func TestEvalMode_PlaygroundScorersRun(t *testing.T) {
+	bt := startFakeBT(t)
+
+	requestJSON, err := json.Marshal(map[string]any{
+		"name":       "food-classifier",
+		"parameters": map[string]any{"model": "strict"},
+		"data": map[string]any{
+			"data": []map[string]any{
+				{"input": "apple", "expected": "fruit"},
+				{"input": "A crisp red apple", "expected": "fruit"},
+			},
+		},
+		"scores": []map[string]any{
+			{"name": "Levenshtein", "function_id": map[string]any{"global_function": "Levenshtein"}},
+		},
+	})
+	require.NoError(t, err)
+
+	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_DEV_MODE":         "eval",
+		"BT_EVAL_DEV_REQUEST_JSON": string(requestJSON),
+		"BT_EVAL_SSE_SOCK":         bt.sockPath,
+	})
+	r.newSession = vcrSession(t)
+	registerFoodClassifier(r)
+
+	require.NoError(t, Run(context.Background(), r))
+
+	var summary summaryEvent
+	require.NoError(t, json.Unmarshal([]byte(firstFrame(t, bt.collected(t), "summary").data), &summary))
+
+	// The code scorer still runs.
+	assert.InDelta(t, 0.5, summary.Scores["exact_match"].Score, 0.0001)
+
+	// "fruit" vs "fruit" scores 1; "unknown" vs "fruit" scores 0.
+	lev, ok := summary.Scores["Levenshtein"]
+	require.True(t, ok, "the playground scorer did not run: %v", summary.Scores)
+	assert.InDelta(t, 0.5, lev.Score, 0.0001)
+}
+
+func TestEvalMode_InvalidPlaygroundScorerReportsAnError(t *testing.T) {
+	bt := startFakeBT(t)
+
+	requestJSON, err := json.Marshal(map[string]any{
+		"name": "food-classifier",
+		"data": map[string]any{"data": []map[string]any{{"input": "apple", "expected": "fruit"}}},
+		"scores": []map[string]any{
+			{"name": "missing-function-id"},
+		},
+	})
+	require.NoError(t, err)
+
+	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_DEV_MODE":         "eval",
+		"BT_EVAL_DEV_REQUEST_JSON": string(requestJSON),
+		"BT_EVAL_SSE_SOCK":         bt.sockPath,
+	})
+	r.newSession = func(context.Context) (*session, error) {
+		t.Fatal("a bad request must be rejected before logging in")
+		return nil, nil
+	}
+	registerFoodClassifier(r)
+
+	_ = Run(context.Background(), r)
+
+	var errEv errorEvent
+	require.NoError(t, json.Unmarshal([]byte(firstFrame(t, bt.collected(t), "error").data), &errEv))
+	assert.Contains(t, errEv.Message, "missing-function-id")
+	assert.Equal(t, 400, errEv.Status)
+}
+
 func registerPartialFailure(r *Runner) {
 	RegisterEval(r, &eval.Eval[string, string]{
 		Name:        "partial-failure",

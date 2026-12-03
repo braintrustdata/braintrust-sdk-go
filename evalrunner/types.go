@@ -2,6 +2,7 @@ package evalrunner
 
 import (
 	"encoding/json"
+	"fmt"
 
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
 )
@@ -27,6 +28,29 @@ type EvalRequest struct {
 
 	// Parent specifies the parent span for tracing (optional).
 	Parent *ParentInfo `json:"parent,omitempty"`
+
+	// Scores are Braintrust functions the user added as scorers in the
+	// playground. They run alongside the eval's own scorers.
+	Scores []RemoteScore `json:"scores,omitempty"`
+}
+
+// RemoteScore is a scorer selected in the playground.
+type RemoteScore struct {
+	Name string `json:"name"`
+
+	// FunctionID is any function reference /function/invoke accepts, e.g.
+	// {"function_id": ...} or {"global_function": ...}.
+	FunctionID map[string]any `json:"function_id"`
+}
+
+func (s RemoteScore) validate() error {
+	if s.Name == "" {
+		return fmt.Errorf("playground scorer is missing a name")
+	}
+	if len(s.FunctionID) == 0 {
+		return fmt.Errorf("playground scorer %q is missing a function_id", s.Name)
+	}
+	return nil
 }
 
 // EvalData specifies where evaluation data comes from.

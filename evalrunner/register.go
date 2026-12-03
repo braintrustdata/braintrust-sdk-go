@@ -196,7 +196,7 @@ func (r *registeredEvalImpl[I, R]) run(ctx context.Context, cfg *evalRunConfig) 
 	// the Eval was constructed with, so traces are attributed to the user who
 	// triggered this request.
 	evaluator := eval.NewEvaluatorWithClient[I, R](cfg.session.authSession(), tp, cfg.session.apiClient(), r.projectName())
-	e := eval.NewEval(evaluator, r.def)
+	e := eval.NewEval(evaluator, r.withRemoteScorers(cfg))
 	result, evalErr := e.Run(evalCtx, eval.RunOpts[I, R]{
 		Experiment:  experimentName,
 		Dataset:     dataset,
@@ -234,6 +234,22 @@ func (r *registeredEvalImpl[I, R]) run(ctx context.Context, cfg *evalRunConfig) 
 	}
 
 	return evalErr
+}
+
+// withRemoteScorers returns a copy of the definition with the request's
+// playground scorers appended, leaving the registered one untouched.
+func (r *registeredEvalImpl[I, R]) withRemoteScorers(cfg *evalRunConfig) *eval.Eval[I, R] {
+	def := *r.def
+	if len(cfg.req.Scores) == 0 {
+		return &def
+	}
+	scorers := make([]eval.Scorer[I, R], 0, len(def.Scorers)+len(cfg.req.Scores))
+	scorers = append(scorers, def.Scorers...)
+	for _, score := range cfg.req.Scores {
+		scorers = append(scorers, newRemoteScorer[I, R](cfg.session.apiClient(), score))
+	}
+	def.Scorers = scorers
+	return &def
 }
 
 // resultRef adapts *eval.Result to experimentRef, mapping a nil result to a nil
