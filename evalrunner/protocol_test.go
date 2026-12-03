@@ -652,3 +652,18 @@ func TestParseInlineData_FallsBackToOriginDatasetID(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, datasetID, ds.ID())
 }
+
+// The playground spells it "_xact_id", but rows marshalled from an eval.Case
+// spell it "XactID". Both must survive.
+func TestParseInlineData_AcceptsBothXactIDSpellings(t *testing.T) {
+	for _, key := range []string{"_xact_id", "XactID"} {
+		t.Run(key, func(t *testing.T) {
+			impl := &registeredEvalImpl[string, string]{}
+			ds, err := impl.parseInlineData(json.RawMessage(`[{"input":"apple","id":"row-1","`+key+`":"42"}]`), "")
+			require.NoError(t, err)
+			c, err := ds.Next()
+			require.NoError(t, err)
+			assert.Equal(t, "42", c.XactID)
+		})
+	}
+}

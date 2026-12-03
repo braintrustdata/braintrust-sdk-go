@@ -358,7 +358,9 @@ func (r *registeredEvalImpl[I, R]) parseInlineData(raw json.RawMessage, sourceDa
 	cases := make([]eval.Case[I, R], 0, len(rows))
 	for _, row := range rows {
 		c := row.Case
-		c.XactID = row.XactID
+		if row.XactID != "" {
+			c.XactID = row.XactID
+		}
 		if datasetID == "" && row.Origin != nil && row.Origin.ObjectType == "dataset" {
 			datasetID = row.Origin.ObjectID
 		}
