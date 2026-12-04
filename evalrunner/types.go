@@ -63,6 +63,11 @@ type EvalData struct {
 	// Data is an inline array of test cases.
 	Data json.RawMessage `json:"data,omitempty"`
 
+	// SourceDatasetID is the saved dataset that inline Data rows were copied
+	// from. The playground sends it with "Run N rows" so results can be linked
+	// back to the dataset rows.
+	SourceDatasetID string `json:"source_dataset_id,omitempty"`
+
 	// DatasetID loads a dataset by ID.
 	DatasetID string `json:"dataset_id,omitempty"`
 

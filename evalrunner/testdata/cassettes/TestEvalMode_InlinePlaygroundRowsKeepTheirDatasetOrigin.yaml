@@ -1,0 +1,357 @@
+---
+version: 2
+interactions:
+    - id: 0
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers: {}
+        url: https://api.braintrust.dev/api/apikey/login
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"org_info":[{"id":"11c2cc4c-2ec9-47d7-a450-866bb320b837","name":"bt-support","api_url":"https://api.braintrust.dev","git_metadata":{"collect":"some","fields":["commit","branch","tag","dirty","author_name","author_email","commit_message","commit_time"]},"is_universal_api":null,"proxy_url":"https://api.braintrust.dev","realtime_url":"wss://realtime.braintrustapi.com"}]}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:35 GMT
+            Etag:
+                - W/"173-XMF12x3XHkH+bjvVC8GTjoef6EU"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - -Qf6LGM7lQN6GSQSeStTnUTQTEi_Wa9Jya-5BT5Y_0kloMmIclupjQ==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 72.769021ms
+    - id: 1
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"go-sdk-tests"}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.braintrust.dev/v1/project
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","org_id":"11c2cc4c-2ec9-47d7-a450-866bb320b837","name":"go-sdk-tests","description":null,"created":"2026-12-03T19:55:56.681Z","deleted_at":null,"user_id":"762ad768-3c13-4ca3-b34d-01c3cb0152d2","settings":null}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:35 GMT
+            Etag:
+                - W/"fe-LnkH6tjNG8hOEJAap6/W0mkCGcI"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - eBYF-o6xPhOAwacFKU32M3Y9QoQ8xCbwukqEKi-z5fWzUAJdmgDg3g==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Bt-Found-Existing:
+                - "true"
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 73.881122ms
+    - id: 2
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 85
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: '{"project_id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","name":"evalrunner-inline-rows"}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.braintrust.dev/v1/dataset
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"e07b515d-0731-4f16-9ef8-8508b822b44b","project_id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","name":"evalrunner-inline-rows","description":null,"created":"2026-12-03T20:14:35.959Z","deleted_at":null,"user_id":"762ad768-3c13-4ca3-b34d-01c3cb0152d2","tags":null,"metadata":null,"url_slug":"evalrunner-inline-rows"}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:35 GMT
+            Etag:
+                - W/"13c-QB4Trd43KSsxYGKylIm/zuEfzrk"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - E5gX-Jt2bbTm1bT3cS95DTKaxlRfFSq0nccTn1tVmklfeg-faNTbpg==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 77.885297ms
+    - id: 3
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 23
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: '{"name":"go-sdk-tests"}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.braintrust.dev/v1/project
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","org_id":"11c2cc4c-2ec9-47d7-a450-866bb320b837","name":"go-sdk-tests","description":null,"created":"2026-12-03T19:55:56.681Z","deleted_at":null,"user_id":"762ad768-3c13-4ca3-b34d-01c3cb0152d2","settings":null}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:36 GMT
+            Etag:
+                - W/"fe-LnkH6tjNG8hOEJAap6/W0mkCGcI"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - sOB8XxnYg4vEDwBZxRVxs5bC6cJl08HeKUsR3t9Ypo0uBvguOXtlFQ==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Bt-Found-Existing:
+                - "true"
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 17.265651ms
+    - id: 4
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 130
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: '{"project_id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","name":"food-classifier","dataset_id":"e07b515d-0731-4f16-9ef8-8508b822b44b"}'
+        form: {}
+        headers:
+            Content-Type:
+                - application/json
+        url: https://api.braintrust.dev/v1/experiment
+        method: POST
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"07099c3e-69e1-4ac2-b5d5-a93a50a2ccf5","project_id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","name":"food-classifier","description":null,"created":"2026-12-03T19:55:56.755Z","repo_info":null,"commit":null,"base_exp_id":null,"deleted_at":null,"dataset_id":null,"dataset_version":null,"internal_metadata":null,"parameters_id":null,"parameters_version":null,"public":false,"user_id":"762ad768-3c13-4ca3-b34d-01c3cb0152d2","metadata":null,"tags":null}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:36 GMT
+            Etag:
+                - W/"1c3-xgqH55HwvDjmDdty1uRAC8EEpcc"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - tTmU9P5k3ysdg0vkPwol9_PeJlIEqAjNUhVO4lJe-pZ62tl2Q3breQ==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 50.159106ms
+    - id: 5
+      request:
+        proto: HTTP/1.1
+        proto_major: 1
+        proto_minor: 1
+        content_length: 0
+        transfer_encoding: []
+        trailer: {}
+        host: api.braintrust.dev
+        remote_addr: ""
+        request_uri: ""
+        body: ""
+        form: {}
+        headers: {}
+        url: https://api.braintrust.dev/v1/dataset/e07b515d-0731-4f16-9ef8-8508b822b44b
+        method: DELETE
+      response:
+        proto: HTTP/2.0
+        proto_major: 2
+        proto_minor: 0
+        transfer_encoding: []
+        trailer: {}
+        content_length: -1
+        uncompressed: true
+        body: '{"id":"e07b515d-0731-4f16-9ef8-8508b822b44b","project_id":"d6d10d49-a7d1-4326-aa7c-251a8d7de162","name":"evalrunner-inline-rows","description":null,"created":"2026-12-03T20:14:35.959Z","deleted_at":"2026-12-03T20:14:36.245Z","user_id":"762ad768-3c13-4ca3-b34d-01c3cb0152d2","tags":null,"metadata":null,"url_slug":"evalrunner-inline-rows"}'
+        headers:
+            Access-Control-Allow-Credentials:
+                - "true"
+            Access-Control-Expose-Headers:
+                - x-bt-cursor,x-bt-found-existing,x-bt-query-plan,x-bt-api-duration-ms,x-bt-brainstore-duration-ms,x-bt-count,x-bt-internal-trace-id,x-bt-error-origin,x-bt-used-endpoint,x-bt-overflow-url
+            Cache-Control:
+                - no-store, no-cache, must-revalidate, proxy-revalidate
+            Content-Type:
+                - application/json; charset=utf-8
+            Date:
+                - Thu, 03 Dec 2026 20:14:36 GMT
+            Etag:
+                - W/"152-o9/kv2MG5UMx/BOpK3/JBwE88NM"
+            Expires:
+                - "0"
+            Strict-Transport-Security:
+                - max-age=31536000; includeSubDomains
+            Surrogate-Control:
+                - no-store
+            Vary:
+                - Origin, Accept-Encoding
+            Via:
+                - 1.1 7f1a329755833afcafe212b7fd6a065e.cloudfront.net (CloudFront)
+            X-Amz-Cf-Id:
+                - kqHzrYsA5-E_XI9tRSa3iwZTjY313AvCJ9IP_Y98Xbq2kUFU5O1LOg==
+            X-Amz-Cf-Pop:
+                - CMH68-P5
+            X-Cache:
+                - Miss from cloudfront
+        status: 200 OK
+        code: 200
+        duration: 214.280395ms

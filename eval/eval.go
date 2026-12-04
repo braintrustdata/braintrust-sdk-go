@@ -700,14 +700,10 @@ func (e *eval[I, R]) runCase(ctx context.Context, span oteltrace.Span, c Case[I,
 	if c.Metadata != nil {
 		attrs["braintrust.metadata"] = c.Metadata
 	}
-	if c.ID != "" && c.XactID != "" {
-		attrs["braintrust.origin"] = map[string]any{
-			"object_type": "dataset",
-			"object_id":   e.datasetID,
-			"id":          c.ID,
-			"created":     c.Created,
-			"_xact_id":    c.XactID,
-		}
+	// Shared by the span and the progress events.
+	origin := e.caseOrigin(c)
+	if origin != nil {
+		attrs["braintrust.origin"] = origin
 	}
 	if err := setJSONAttrs(span, attrs); err != nil {
 		return err
@@ -719,18 +715,6 @@ func (e *eval[I, R]) runCase(ctx context.Context, span oteltrace.Span, c Case[I,
 	// Use the eval span ID as the progress event ID, matching Ruby's protocol.
 	// The UI correlates SSE progress events with OTLP span data using this ID.
 	spanID := span.SpanContext().SpanID().String()
-
-	// Build origin for progress tracking when case came from a dataset.
-	var origin map[string]any
-	if c.ID != "" && c.XactID != "" {
-		origin = map[string]any{
-			"object_type": "dataset",
-			"object_id":   e.datasetID,
-			"id":          c.ID,
-			"created":     c.Created,
-			"_xact_id":    c.XactID,
-		}
-	}
 
 	taskResult, err := e.runTask(ctx, span, c, trialIndex)
 	if err != nil {
@@ -787,6 +771,21 @@ func (e *eval[I, R]) runCase(ctx context.Context, span oteltrace.Span, c Case[I,
 		return joined
 	}
 	return nil
+}
+
+// caseOrigin returns the reference linking a case's result back to its source
+// dataset row, or nil for a literal in-memory case.
+func (e *eval[I, R]) caseOrigin(c Case[I, R]) map[string]any {
+	if c.ID == "" || c.XactID == "" {
+		return nil
+	}
+	return map[string]any{
+		"object_type": "dataset",
+		"object_id":   e.datasetID,
+		"id":          c.ID,
+		"created":     c.Created,
+		"_xact_id":    c.XactID,
+	}
 }
 
 // runTask executes the task function and creates a task span.
