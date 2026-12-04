@@ -2,8 +2,8 @@
   "spec": {
     "repository": "braintrustdata/braintrust-openapi",
     "path": "openapi/spec.json",
-    "commit": "4cc0615694512d6e77fce6bff2c70d1531208daa",
-    "sha256": "ed5153cb78828024c12575df294a886624341065e9e9dd5095d52992087db1be"
+    "commit": "6edf845c7b0800f75176278f00ed019c8045e6bf",
+    "sha256": "1b1732851115917bd23326b62b0f1c332313f4224d0c78e34edfcc9e46c090c8"
   },
   "generator": {
     "version": "v2.8.0"

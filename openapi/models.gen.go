@@ -5,6 +5,7 @@ package openapi
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"github.com/oapi-codegen/nullable"
 	"github.com/oapi-codegen/runtime"
@@ -1273,6 +1274,30 @@ func (e EnvVarObjectType) Valid() bool {
 	}
 }
 
+// Defines values for EnvVarSecretCategoryFilter.
+const (
+	EnvVarSecretCategoryFilterAiProvider            EnvVarSecretCategoryFilter = "ai_provider"
+	EnvVarSecretCategoryFilterAutomationIntegration EnvVarSecretCategoryFilter = "automation_integration"
+	EnvVarSecretCategoryFilterEnvVar                EnvVarSecretCategoryFilter = "env_var"
+	EnvVarSecretCategoryFilterSandboxProvider       EnvVarSecretCategoryFilter = "sandbox_provider"
+)
+
+// Valid indicates whether the value is a known member of the EnvVarSecretCategoryFilter enum.
+func (e EnvVarSecretCategoryFilter) Valid() bool {
+	switch e {
+	case EnvVarSecretCategoryFilterAiProvider:
+		return true
+	case EnvVarSecretCategoryFilterAutomationIntegration:
+		return true
+	case EnvVarSecretCategoryFilterEnvVar:
+		return true
+	case EnvVarSecretCategoryFilterSandboxProvider:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for FacetDataType.
 const (
 	FacetDataTypeFacet FacetDataType = "facet"
@@ -1597,6 +1622,36 @@ func (e FunctionData1Data1RuntimeContextRuntime) Valid() bool {
 	case FunctionData1Data1RuntimeContextRuntimePython:
 		return true
 	case FunctionData1Data1RuntimeContextRuntimeQuickjs:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FunctionData1Data1RuntimeContextSdkMajorVersion0.
+const (
+	FunctionData1Data1RuntimeContextSdkMajorVersion0N3 FunctionData1Data1RuntimeContextSdkMajorVersion0 = 3
+)
+
+// Valid indicates whether the value is a known member of the FunctionData1Data1RuntimeContextSdkMajorVersion0 enum.
+func (e FunctionData1Data1RuntimeContextSdkMajorVersion0) Valid() bool {
+	switch e {
+	case FunctionData1Data1RuntimeContextSdkMajorVersion0N3:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FunctionData1Data1RuntimeContextSdkMajorVersion1.
+const (
+	FunctionData1Data1RuntimeContextSdkMajorVersion1N4 FunctionData1Data1RuntimeContextSdkMajorVersion1 = 4
+)
+
+// Valid indicates whether the value is a known member of the FunctionData1Data1RuntimeContextSdkMajorVersion1 enum.
+func (e FunctionData1Data1RuntimeContextSdkMajorVersion1) Valid() bool {
+	switch e {
+	case FunctionData1Data1RuntimeContextSdkMajorVersion1N4:
 		return true
 	default:
 		return false
@@ -1944,13 +1999,13 @@ func (e FunctionData9Config1Modality) Valid() bool {
 
 // Defines values for FunctionData9Type.
 const (
-	FunctionData9TypeSimulation FunctionData9Type = "simulation"
+	FunctionData9TypeConversation FunctionData9Type = "conversation"
 )
 
 // Valid indicates whether the value is a known member of the FunctionData9Type enum.
 func (e FunctionData9Type) Valid() bool {
 	switch e {
-	case FunctionData9TypeSimulation:
+	case FunctionData9TypeConversation:
 		return true
 	default:
 		return false
@@ -2149,6 +2204,36 @@ func (e FunctionDataNullish1Data1RuntimeContextRuntime) Valid() bool {
 	case FunctionDataNullish1Data1RuntimeContextRuntimePython:
 		return true
 	case FunctionDataNullish1Data1RuntimeContextRuntimeQuickjs:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0.
+const (
+	FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0N3 FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 = 3
+)
+
+// Valid indicates whether the value is a known member of the FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 enum.
+func (e FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0) Valid() bool {
+	switch e {
+	case FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0N3:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1.
+const (
+	FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1N4 FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 = 4
+)
+
+// Valid indicates whether the value is a known member of the FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 enum.
+func (e FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1) Valid() bool {
+	switch e {
+	case FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1N4:
 		return true
 	default:
 		return false
@@ -2496,13 +2581,13 @@ func (e FunctionDataNullish9Config1Modality) Valid() bool {
 
 // Defines values for FunctionDataNullish9Type.
 const (
-	FunctionDataNullish9TypeSimulation FunctionDataNullish9Type = "simulation"
+	FunctionDataNullish9TypeConversation FunctionDataNullish9Type = "conversation"
 )
 
 // Valid indicates whether the value is a known member of the FunctionDataNullish9Type enum.
 func (e FunctionDataNullish9Type) Valid() bool {
 	switch e {
-	case FunctionDataNullish9TypeSimulation:
+	case FunctionDataNullish9TypeConversation:
 		return true
 	default:
 		return false
@@ -2887,6 +2972,21 @@ func (e ModelParams0ReasoningEffort) Valid() bool {
 	}
 }
 
+// Defines values for ModelParams0ReasoningMode.
+const (
+	ModelParams0ReasoningModeBetweenTools ModelParams0ReasoningMode = "between_tools"
+)
+
+// Valid indicates whether the value is a known member of the ModelParams0ReasoningMode enum.
+func (e ModelParams0ReasoningMode) Valid() bool {
+	switch e {
+	case ModelParams0ReasoningModeBetweenTools:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ModelParams0ToolChoice0.
 const (
 	ModelParams0ToolChoice0Auto ModelParams0ToolChoice0 = "auto"
@@ -2962,6 +3062,66 @@ func (e ModelParams0Verbosity) Valid() bool {
 	case ModelParams0VerbosityLow:
 		return true
 	case ModelParams0VerbosityMedium:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelParams1ReasoningMode.
+const (
+	ModelParams1ReasoningModeBetweenTools ModelParams1ReasoningMode = "between_tools"
+)
+
+// Valid indicates whether the value is a known member of the ModelParams1ReasoningMode enum.
+func (e ModelParams1ReasoningMode) Valid() bool {
+	switch e {
+	case ModelParams1ReasoningModeBetweenTools:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelParams2ReasoningMode.
+const (
+	ModelParams2ReasoningModeBetweenTools ModelParams2ReasoningMode = "between_tools"
+)
+
+// Valid indicates whether the value is a known member of the ModelParams2ReasoningMode enum.
+func (e ModelParams2ReasoningMode) Valid() bool {
+	switch e {
+	case ModelParams2ReasoningModeBetweenTools:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelParams3ReasoningMode.
+const (
+	ModelParams3ReasoningModeBetweenTools ModelParams3ReasoningMode = "between_tools"
+)
+
+// Valid indicates whether the value is a known member of the ModelParams3ReasoningMode enum.
+func (e ModelParams3ReasoningMode) Valid() bool {
+	switch e {
+	case ModelParams3ReasoningModeBetweenTools:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ModelParams4ReasoningMode.
+const (
+	ModelParams4ReasoningModeBetweenTools ModelParams4ReasoningMode = "between_tools"
+)
+
+// Valid indicates whether the value is a known member of the ModelParams4ReasoningMode enum.
+func (e ModelParams4ReasoningMode) Valid() bool {
+	switch e {
+	case ModelParams4ReasoningModeBetweenTools:
 		return true
 	default:
 		return false
@@ -3100,6 +3260,96 @@ func (e OnlineScoreConfigServiceTier) Valid() bool {
 	case OnlineScoreConfigServiceTierFlex:
 		return true
 	case OnlineScoreConfigServiceTierStandard:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectSettingsPatternAlertDestinations0Type.
+const (
+	PatchProjectSettingsPatternAlertDestinations0TypeWebhook PatchProjectSettingsPatternAlertDestinations0Type = "webhook"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectSettingsPatternAlertDestinations0Type enum.
+func (e PatchProjectSettingsPatternAlertDestinations0Type) Valid() bool {
+	switch e {
+	case PatchProjectSettingsPatternAlertDestinations0TypeWebhook:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectSettingsPatternAlertDestinations1Type.
+const (
+	PatchProjectSettingsPatternAlertDestinations1TypeSlack PatchProjectSettingsPatternAlertDestinations1Type = "slack"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectSettingsPatternAlertDestinations1Type enum.
+func (e PatchProjectSettingsPatternAlertDestinations1Type) Valid() bool {
+	switch e {
+	case PatchProjectSettingsPatternAlertDestinations1TypeSlack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectSettingsPatternAlertDestinations2Severity.
+const (
+	PatchProjectSettingsPatternAlertDestinations2SeverityCritical PatchProjectSettingsPatternAlertDestinations2Severity = "critical"
+	PatchProjectSettingsPatternAlertDestinations2SeverityError    PatchProjectSettingsPatternAlertDestinations2Severity = "error"
+	PatchProjectSettingsPatternAlertDestinations2SeverityInfo     PatchProjectSettingsPatternAlertDestinations2Severity = "info"
+	PatchProjectSettingsPatternAlertDestinations2SeverityWarning  PatchProjectSettingsPatternAlertDestinations2Severity = "warning"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectSettingsPatternAlertDestinations2Severity enum.
+func (e PatchProjectSettingsPatternAlertDestinations2Severity) Valid() bool {
+	switch e {
+	case PatchProjectSettingsPatternAlertDestinations2SeverityCritical:
+		return true
+	case PatchProjectSettingsPatternAlertDestinations2SeverityError:
+		return true
+	case PatchProjectSettingsPatternAlertDestinations2SeverityInfo:
+		return true
+	case PatchProjectSettingsPatternAlertDestinations2SeverityWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectSettingsPatternAlertDestinations2Type.
+const (
+	PatchProjectSettingsPatternAlertDestinations2TypePagerduty PatchProjectSettingsPatternAlertDestinations2Type = "pagerduty"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectSettingsPatternAlertDestinations2Type enum.
+func (e PatchProjectSettingsPatternAlertDestinations2Type) Valid() bool {
+	switch e {
+	case PatchProjectSettingsPatternAlertDestinations2TypePagerduty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PatchProjectSettingsPatternAlertMinSeverity.
+const (
+	PatchProjectSettingsPatternAlertMinSeverityHigh   PatchProjectSettingsPatternAlertMinSeverity = "high"
+	PatchProjectSettingsPatternAlertMinSeverityLow    PatchProjectSettingsPatternAlertMinSeverity = "low"
+	PatchProjectSettingsPatternAlertMinSeverityMedium PatchProjectSettingsPatternAlertMinSeverity = "medium"
+)
+
+// Valid indicates whether the value is a known member of the PatchProjectSettingsPatternAlertMinSeverity enum.
+func (e PatchProjectSettingsPatternAlertMinSeverity) Valid() bool {
+	switch e {
+	case PatchProjectSettingsPatternAlertMinSeverityHigh:
+		return true
+	case PatchProjectSettingsPatternAlertMinSeverityLow:
+		return true
+	case PatchProjectSettingsPatternAlertMinSeverityMedium:
 		return true
 	default:
 		return false
@@ -4114,6 +4364,21 @@ func (e PromptParserNullishType) Valid() bool {
 	}
 }
 
+// Defines values for QuickFilterRefType.
+const (
+	QuickFilterRefTypeQuickFilter QuickFilterRefType = "quick_filter"
+)
+
+// Valid indicates whether the value is a known member of the QuickFilterRefType enum.
+func (e QuickFilterRefType) Valid() bool {
+	switch e {
+	case QuickFilterRefTypeQuickFilter:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ResponseFormatNullish0Type.
 const (
 	ResponseFormatNullish0TypeJsonObject ResponseFormatNullish0Type = "json_object"
@@ -4204,6 +4469,51 @@ const (
 func (e SavedFunctionId1Type) Valid() bool {
 	switch e {
 	case SavedFunctionId1TypeGlobal:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedPreprocessorId0Type.
+const (
+	SavedPreprocessorId0TypeFunction SavedPreprocessorId0Type = "function"
+)
+
+// Valid indicates whether the value is a known member of the SavedPreprocessorId0Type enum.
+func (e SavedPreprocessorId0Type) Valid() bool {
+	switch e {
+	case SavedPreprocessorId0TypeFunction:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedPreprocessorId1FunctionType.
+const (
+	SavedPreprocessorId1FunctionTypePreprocessor SavedPreprocessorId1FunctionType = "preprocessor"
+)
+
+// Valid indicates whether the value is a known member of the SavedPreprocessorId1FunctionType enum.
+func (e SavedPreprocessorId1FunctionType) Valid() bool {
+	switch e {
+	case SavedPreprocessorId1FunctionTypePreprocessor:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for SavedPreprocessorId1Type.
+const (
+	SavedPreprocessorId1TypeGlobal SavedPreprocessorId1Type = "global"
+)
+
+// Valid indicates whether the value is a known member of the SavedPreprocessorId1Type enum.
+func (e SavedPreprocessorId1Type) Valid() bool {
+	switch e {
+	case SavedPreprocessorId1TypeGlobal:
 		return true
 	default:
 		return false
@@ -4765,6 +5075,24 @@ func (e ViewOptions0OptionsSpanType) Valid() bool {
 	}
 }
 
+// Defines values for ViewOptions0OptionsTargetInterval0.
+const (
+	ViewOptions0OptionsTargetInterval0Day  ViewOptions0OptionsTargetInterval0 = "day"
+	ViewOptions0OptionsTargetInterval0Week ViewOptions0OptionsTargetInterval0 = "week"
+)
+
+// Valid indicates whether the value is a known member of the ViewOptions0OptionsTargetInterval0 enum.
+func (e ViewOptions0OptionsTargetInterval0) Valid() bool {
+	switch e {
+	case ViewOptions0OptionsTargetInterval0Day:
+		return true
+	case ViewOptions0OptionsTargetInterval0Week:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ViewOptions0OptionsType.
 const (
 	ViewOptions0OptionsTypeExperiment ViewOptions0OptionsType = "experiment"
@@ -4848,16 +5176,19 @@ func (e ViewOptions1PointSizeMetricType) Valid() bool {
 
 // Defines values for ViewOptions1QueryShape.
 const (
-	ViewOptions1QueryShapeLogs   ViewOptions1QueryShape = "logs"
-	ViewOptions1QueryShapeSpans  ViewOptions1QueryShape = "spans"
-	ViewOptions1QueryShapeTopics ViewOptions1QueryShape = "topics"
-	ViewOptions1QueryShapeTraces ViewOptions1QueryShape = "traces"
+	ViewOptions1QueryShapeLogs     ViewOptions1QueryShape = "logs"
+	ViewOptions1QueryShapeSessions ViewOptions1QueryShape = "sessions"
+	ViewOptions1QueryShapeSpans    ViewOptions1QueryShape = "spans"
+	ViewOptions1QueryShapeTopics   ViewOptions1QueryShape = "topics"
+	ViewOptions1QueryShapeTraces   ViewOptions1QueryShape = "traces"
 )
 
 // Valid indicates whether the value is a known member of the ViewOptions1QueryShape enum.
 func (e ViewOptions1QueryShape) Valid() bool {
 	switch e {
 	case ViewOptions1QueryShapeLogs:
+		return true
+	case ViewOptions1QueryShapeSessions:
 		return true
 	case ViewOptions1QueryShapeSpans:
 		return true
@@ -5092,6 +5423,24 @@ func (e WindowedAutomationConfigEventType) Valid() bool {
 	}
 }
 
+// Defines values for WindowedAutomationConfigLoopDigestWritingStyle.
+const (
+	WindowedAutomationConfigLoopDigestWritingStyleCompact  WindowedAutomationConfigLoopDigestWritingStyle = "compact"
+	WindowedAutomationConfigLoopDigestWritingStyleDetailed WindowedAutomationConfigLoopDigestWritingStyle = "detailed"
+)
+
+// Valid indicates whether the value is a known member of the WindowedAutomationConfigLoopDigestWritingStyle enum.
+func (e WindowedAutomationConfigLoopDigestWritingStyle) Valid() bool {
+	switch e {
+	case WindowedAutomationConfigLoopDigestWritingStyleCompact:
+		return true
+	case WindowedAutomationConfigLoopDigestWritingStyleDetailed:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for WindowedAutomationConfigLoopHarness.
 const (
 	WindowedAutomationConfigLoopHarnessClaudeCode WindowedAutomationConfigLoopHarness = "claude-code"
@@ -5181,14 +5530,20 @@ func (e WindowedAutomationConfigLoopTargetType) Valid() bool {
 
 // Defines values for WindowedAutomationConfigProductOrigin.
 const (
-	WindowedAutomationConfigProductOriginDashboard WindowedAutomationConfigProductOrigin = "dashboard"
-	WindowedAutomationConfigProductOriginPatterns  WindowedAutomationConfigProductOrigin = "patterns"
+	WindowedAutomationConfigProductOriginDashboard     WindowedAutomationConfigProductOrigin = "dashboard"
+	WindowedAutomationConfigProductOriginDigest        WindowedAutomationConfigProductOrigin = "digest"
+	WindowedAutomationConfigProductOriginPatternAlerts WindowedAutomationConfigProductOrigin = "pattern_alerts"
+	WindowedAutomationConfigProductOriginPatterns      WindowedAutomationConfigProductOrigin = "patterns"
 )
 
 // Valid indicates whether the value is a known member of the WindowedAutomationConfigProductOrigin enum.
 func (e WindowedAutomationConfigProductOrigin) Valid() bool {
 	switch e {
 	case WindowedAutomationConfigProductOriginDashboard:
+		return true
+	case WindowedAutomationConfigProductOriginDigest:
+		return true
+	case WindowedAutomationConfigProductOriginPatternAlerts:
 		return true
 	case WindowedAutomationConfigProductOriginPatterns:
 		return true
@@ -5347,6 +5702,30 @@ func (e PostEnvVarJSONBodyObjectType) Valid() bool {
 	}
 }
 
+// Defines values for PostEnvVarJSONBodySecretCategory.
+const (
+	PostEnvVarJSONBodySecretCategoryAiProvider            PostEnvVarJSONBodySecretCategory = "ai_provider"
+	PostEnvVarJSONBodySecretCategoryAutomationIntegration PostEnvVarJSONBodySecretCategory = "automation_integration"
+	PostEnvVarJSONBodySecretCategoryEnvVar                PostEnvVarJSONBodySecretCategory = "env_var"
+	PostEnvVarJSONBodySecretCategorySandboxProvider       PostEnvVarJSONBodySecretCategory = "sandbox_provider"
+)
+
+// Valid indicates whether the value is a known member of the PostEnvVarJSONBodySecretCategory enum.
+func (e PostEnvVarJSONBodySecretCategory) Valid() bool {
+	switch e {
+	case PostEnvVarJSONBodySecretCategoryAiProvider:
+		return true
+	case PostEnvVarJSONBodySecretCategoryAutomationIntegration:
+		return true
+	case PostEnvVarJSONBodySecretCategoryEnvVar:
+		return true
+	case PostEnvVarJSONBodySecretCategorySandboxProvider:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for PutEnvVarJSONBodyObjectType.
 const (
 	PutEnvVarJSONBodyObjectTypeFunction     PutEnvVarJSONBodyObjectType = "function"
@@ -5365,6 +5744,30 @@ func (e PutEnvVarJSONBodyObjectType) Valid() bool {
 	case PutEnvVarJSONBodyObjectTypeOrganization:
 		return true
 	case PutEnvVarJSONBodyObjectTypeProject:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for PutEnvVarJSONBodySecretCategory.
+const (
+	PutEnvVarJSONBodySecretCategoryAiProvider            PutEnvVarJSONBodySecretCategory = "ai_provider"
+	PutEnvVarJSONBodySecretCategoryAutomationIntegration PutEnvVarJSONBodySecretCategory = "automation_integration"
+	PutEnvVarJSONBodySecretCategoryEnvVar                PutEnvVarJSONBodySecretCategory = "env_var"
+	PutEnvVarJSONBodySecretCategorySandboxProvider       PutEnvVarJSONBodySecretCategory = "sandbox_provider"
+)
+
+// Valid indicates whether the value is a known member of the PutEnvVarJSONBodySecretCategory enum.
+func (e PutEnvVarJSONBodySecretCategory) Valid() bool {
+	switch e {
+	case PutEnvVarJSONBodySecretCategoryAiProvider:
+		return true
+	case PutEnvVarJSONBodySecretCategoryAutomationIntegration:
+		return true
+	case PutEnvVarJSONBodySecretCategoryEnvVar:
+		return true
+	case PutEnvVarJSONBodySecretCategorySandboxProvider:
 		return true
 	default:
 		return false
@@ -5464,6 +5867,9 @@ type ApiKey struct {
 
 	// Id Unique identifier for the api key
 	Id openapi_types.UUID `json:"id"`
+
+	// LastUsedAt Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded.
+	LastUsedAt nullable.Nullable[time.Time] `json:"last_used_at,omitempty"`
 
 	// Name Name of the api key
 	Name string `json:"name"`
@@ -6051,8 +6457,12 @@ type CreateExperiment struct {
 // CreateExperiment_InternalMetadata Braintrust-controlled metadata about the experiment.
 type CreateExperiment_InternalMetadata struct {
 	// DatasetFilter BTQL filter payload used to evaluate a subset of a linked dataset.
-	DatasetFilter        nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
-	AdditionalProperties map[string]interface{}                    `json:"-"`
+	DatasetFilter nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
+
+	// RemoteEvalParameters Parameter values submitted by the UI for this remote-eval experiment.
+	RemoteEvalParameters          nullable.Nullable[map[string]interface{}] `json:"remote_eval_parameters,omitempty"`
+	RemoteEvalParametersProjectId nullable.Nullable[openapi_types.UUID]     `json:"remote_eval_parameters_project_id,omitempty"`
+	AdditionalProperties          map[string]interface{}                    `json:"-"`
 }
 
 // CreateFunction defines model for CreateFunction.
@@ -6179,8 +6589,11 @@ type CreateProjectAutomationConfig0 struct {
 
 // CreateProjectAutomationConfig0Action0 defines model for CreateProjectAutomation.Config.0.Action.0.
 type CreateProjectAutomationConfig0Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]CreateProjectAutomation_Config_0_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type CreateProjectAutomationConfig0Action0Type `json:"type"`
@@ -6189,15 +6602,38 @@ type CreateProjectAutomationConfig0Action0 struct {
 	Url string `json:"url"`
 }
 
+// CreateProjectAutomationConfig0Action0Headers0 defines model for CreateProjectAutomation.Config.0.Action.0.Headers.0.
+type CreateProjectAutomationConfig0Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// CreateProjectAutomationConfig0Action0Headers1 defines model for CreateProjectAutomation.Config.0.Action.0.Headers.1.
+type CreateProjectAutomationConfig0Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// CreateProjectAutomation_Config_0_Action_0_Headers_Item defines model for CreateProjectAutomation.Config.0.Action.0.Headers.Item.
+type CreateProjectAutomation_Config_0_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // CreateProjectAutomationConfig0Action0Type The type of action to take
 type CreateProjectAutomationConfig0Action0Type string
 
 // CreateProjectAutomationConfig0Action1 defines model for CreateProjectAutomation.Config.0.Action.1.
 type CreateProjectAutomationConfig0Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -6215,7 +6651,7 @@ type CreateProjectAutomationConfig0Action1Type string
 
 // CreateProjectAutomationConfig0Action2 defines model for CreateProjectAutomation.Config.0.Action.2.
 type CreateProjectAutomationConfig0Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -6409,8 +6845,11 @@ type CreateProjectAutomationConfig4 struct {
 
 // CreateProjectAutomationConfig4Action0 defines model for CreateProjectAutomation.Config.4.Action.0.
 type CreateProjectAutomationConfig4Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]CreateProjectAutomation_Config_4_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type CreateProjectAutomationConfig4Action0Type `json:"type"`
@@ -6419,15 +6858,38 @@ type CreateProjectAutomationConfig4Action0 struct {
 	Url string `json:"url"`
 }
 
+// CreateProjectAutomationConfig4Action0Headers0 defines model for CreateProjectAutomation.Config.4.Action.0.Headers.0.
+type CreateProjectAutomationConfig4Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// CreateProjectAutomationConfig4Action0Headers1 defines model for CreateProjectAutomation.Config.4.Action.0.Headers.1.
+type CreateProjectAutomationConfig4Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// CreateProjectAutomation_Config_4_Action_0_Headers_Item defines model for CreateProjectAutomation.Config.4.Action.0.Headers.Item.
+type CreateProjectAutomation_Config_4_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // CreateProjectAutomationConfig4Action0Type The type of action to take
 type CreateProjectAutomationConfig4Action0Type string
 
 // CreateProjectAutomationConfig4Action1 defines model for CreateProjectAutomation.Config.4.Action.1.
 type CreateProjectAutomationConfig4Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -6445,7 +6907,7 @@ type CreateProjectAutomationConfig4Action1Type string
 
 // CreateProjectAutomationConfig4Action2 defines model for CreateProjectAutomation.Config.4.Action.2.
 type CreateProjectAutomationConfig4Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -6687,6 +7149,9 @@ type EnvVarName = string
 // EnvVarObjectId The id of the object the environment variable is scoped for
 type EnvVarObjectId = string
 
+// EnvVarSecretCategoryFilter The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials
+type EnvVarSecretCategoryFilter string
+
 // Environment defines model for Environment.
 type Environment struct {
 	// Created Date of environment creation
@@ -6713,6 +7178,9 @@ type Environment struct {
 
 // ExperimentIdParam Experiment id
 type ExperimentIdParam = string
+
+// ExperimentMetadata Filter experiments by metadata. Pass a JSON-serialized object, such as `{"model":"gpt-5","config":{"temperature":0}}`. Only experiments whose metadata matches all specified filter keys and values are returned. Nested object values filter on nested keys. Array values are not supported. The object must contain at least one key; an empty object (`{}`) matches no experiments.
+type ExperimentMetadata = string
 
 // ExperimentName Name of the experiment to search for
 type ExperimentName = string
@@ -7085,14 +7553,26 @@ type FunctionData1Data1 struct {
 	// CodeHash SHA256 hash of the code, computed at save time
 	CodeHash       *string `json:"code_hash,omitempty"`
 	RuntimeContext struct {
-		Runtime FunctionData1Data1RuntimeContextRuntime `json:"runtime"`
-		Version string                                  `json:"version"`
+		Runtime         FunctionData1Data1RuntimeContextRuntime               `json:"runtime"`
+		SdkMajorVersion *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion `json:"sdk_major_version,omitempty"`
+		Version         string                                                `json:"version"`
 	} `json:"runtime_context"`
 	Type FunctionData1Data1Type `json:"type"`
 }
 
 // FunctionData1Data1RuntimeContextRuntime defines model for FunctionData.1.Data.1.RuntimeContext.Runtime.
 type FunctionData1Data1RuntimeContextRuntime string
+
+// FunctionData1Data1RuntimeContextSdkMajorVersion0 defines model for FunctionData.1.Data.1.RuntimeContext.SdkMajorVersion.0.
+type FunctionData1Data1RuntimeContextSdkMajorVersion0 float32
+
+// FunctionData1Data1RuntimeContextSdkMajorVersion1 defines model for FunctionData.1.Data.1.RuntimeContext.SdkMajorVersion.1.
+type FunctionData1Data1RuntimeContextSdkMajorVersion1 float32
+
+// FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion defines model for FunctionData.1.Data.1.RuntimeContext.SdkMajorVersion.
+type FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion struct {
+	union json.RawMessage
+}
 
 // FunctionData1Data1Type defines model for FunctionData.1.Data.1.Type.
 type FunctionData1Data1Type string
@@ -7518,14 +7998,26 @@ type FunctionDataNullish1Data1 struct {
 	// CodeHash SHA256 hash of the code, computed at save time
 	CodeHash       *string `json:"code_hash,omitempty"`
 	RuntimeContext struct {
-		Runtime FunctionDataNullish1Data1RuntimeContextRuntime `json:"runtime"`
-		Version string                                         `json:"version"`
+		Runtime         FunctionDataNullish1Data1RuntimeContextRuntime               `json:"runtime"`
+		SdkMajorVersion *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion `json:"sdk_major_version,omitempty"`
+		Version         string                                                       `json:"version"`
 	} `json:"runtime_context"`
 	Type FunctionDataNullish1Data1Type `json:"type"`
 }
 
 // FunctionDataNullish1Data1RuntimeContextRuntime defines model for FunctionDataNullish.1.Data.1.RuntimeContext.Runtime.
 type FunctionDataNullish1Data1RuntimeContextRuntime string
+
+// FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 defines model for FunctionDataNullish.1.Data.1.RuntimeContext.SdkMajorVersion.0.
+type FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 float32
+
+// FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 defines model for FunctionDataNullish.1.Data.1.RuntimeContext.SdkMajorVersion.1.
+type FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 float32
+
+// FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion defines model for FunctionDataNullish.1.Data.1.RuntimeContext.SdkMajorVersion.
+type FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion struct {
+	union json.RawMessage
+}
 
 // FunctionDataNullish1Data1Type defines model for FunctionDataNullish.1.Data.1.Type.
 type FunctionDataNullish1Data1Type string
@@ -8151,7 +8643,13 @@ type InsertDatasetEvent struct {
 // InsertDatasetEvent_Metadata A dictionary with additional data about the test example, model outputs, or just about anything else that's relevant, that you can use to help find and analyze examples later. For example, you could log the `prompt`, example's `id`, or anything else that would be useful to slice/dice later. The values in `metadata` can be any JSON-serializable type, but its keys must be strings
 type InsertDatasetEvent_Metadata struct {
 	// Model The model used for this example
-	Model                nullable.Nullable[string] `json:"model,omitempty"`
+	Model nullable.Nullable[string] `json:"model,omitempty"`
+
+	// RequestedServiceTier The service tier requested for this LLM call
+	RequestedServiceTier nullable.Nullable[string] `json:"requested_service_tier,omitempty"`
+
+	// ServedServiceTier The service tier that served this LLM call
+	ServedServiceTier    nullable.Nullable[string] `json:"served_service_tier,omitempty"`
 	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
@@ -8278,7 +8776,13 @@ type InsertExperimentEvent_Context struct {
 // InsertExperimentEvent_Metadata A dictionary with additional data about the test example, model outputs, or just about anything else that's relevant, that you can use to help find and analyze examples later. For example, you could log the `prompt`, example's `id`, or anything else that would be useful to slice/dice later. The values in `metadata` can be any JSON-serializable type, but its keys must be strings
 type InsertExperimentEvent_Metadata struct {
 	// Model The model used for this example
-	Model                nullable.Nullable[string] `json:"model,omitempty"`
+	Model nullable.Nullable[string] `json:"model,omitempty"`
+
+	// RequestedServiceTier The service tier requested for this LLM call
+	RequestedServiceTier nullable.Nullable[string] `json:"requested_service_tier,omitempty"`
+
+	// ServedServiceTier The service tier that served this LLM call
+	ServedServiceTier    nullable.Nullable[string] `json:"served_service_tier,omitempty"`
 	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
@@ -8326,6 +8830,9 @@ type InvokeApi struct {
 
 	// Input Argument to the function, which can be any JSON serializable value
 	Input interface{} `json:"input,omitempty"`
+
+	// InputIsRow Whether classifier input is a scorer row with input, output, expected, and metadata fields, rather than an arbitrary JSON value.
+	InputIsRow *bool `json:"input_is_row,omitempty"`
 
 	// McpAuth Map of MCP server URL to auth credentials
 	McpAuth *map[string]struct {
@@ -8440,7 +8947,9 @@ type ModelParams0 struct {
 	ReasoningBudget      *float32                                 `json:"reasoning_budget,omitempty"`
 	ReasoningEffort      *ModelParams0ReasoningEffort             `json:"reasoning_effort,omitempty"`
 	ReasoningEnabled     *bool                                    `json:"reasoning_enabled,omitempty"`
+	ReasoningMode        *ModelParams0ReasoningMode               `json:"reasoning_mode,omitempty"`
 	ResponseFormat       nullable.Nullable[ResponseFormatNullish] `json:"response_format,omitempty"`
+	ServiceTier          *string                                  `json:"service_tier,omitempty"`
 	Stop                 *[]string                                `json:"stop,omitempty"`
 	Temperature          *float32                                 `json:"temperature,omitempty"`
 	ToolChoice           *ModelParams_0_ToolChoice                `json:"tool_choice,omitempty"`
@@ -8475,6 +8984,9 @@ type ModelParams_0_FunctionCall struct {
 // ModelParams0ReasoningEffort defines model for ModelParams.0.ReasoningEffort.
 type ModelParams0ReasoningEffort string
 
+// ModelParams0ReasoningMode defines model for ModelParams.0.ReasoningMode.
+type ModelParams0ReasoningMode string
+
 // ModelParams0ToolChoice0 defines model for ModelParams.0.ToolChoice.0.
 type ModelParams0ToolChoice0 string
 
@@ -8508,46 +9020,62 @@ type ModelParams1 struct {
 	MaxTokens float32 `json:"max_tokens"`
 
 	// MaxTokensToSample This is a legacy parameter that should not be used.
-	MaxTokensToSample    *float32               `json:"max_tokens_to_sample,omitempty"`
-	ReasoningBudget      *float32               `json:"reasoning_budget,omitempty"`
-	ReasoningEnabled     *bool                  `json:"reasoning_enabled,omitempty"`
-	StopSequences        *[]string              `json:"stop_sequences,omitempty"`
-	Temperature          float32                `json:"temperature"`
-	TopK                 *float32               `json:"top_k,omitempty"`
-	TopP                 *float32               `json:"top_p,omitempty"`
-	UseCache             *bool                  `json:"use_cache,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	MaxTokensToSample    *float32                   `json:"max_tokens_to_sample,omitempty"`
+	ReasoningBudget      *float32                   `json:"reasoning_budget,omitempty"`
+	ReasoningEnabled     *bool                      `json:"reasoning_enabled,omitempty"`
+	ReasoningMode        *ModelParams1ReasoningMode `json:"reasoning_mode,omitempty"`
+	StopSequences        *[]string                  `json:"stop_sequences,omitempty"`
+	Temperature          float32                    `json:"temperature"`
+	TopK                 *float32                   `json:"top_k,omitempty"`
+	TopP                 *float32                   `json:"top_p,omitempty"`
+	UseCache             *bool                      `json:"use_cache,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
 }
+
+// ModelParams1ReasoningMode defines model for ModelParams.1.ReasoningMode.
+type ModelParams1ReasoningMode string
 
 // ModelParams2 defines model for ModelParams.2.
 type ModelParams2 struct {
-	MaxOutputTokens      *float32               `json:"maxOutputTokens,omitempty"`
-	ReasoningBudget      *float32               `json:"reasoning_budget,omitempty"`
-	ReasoningEnabled     *bool                  `json:"reasoning_enabled,omitempty"`
-	Temperature          *float32               `json:"temperature,omitempty"`
-	TopK                 *float32               `json:"topK,omitempty"`
-	TopP                 *float32               `json:"topP,omitempty"`
-	UseCache             *bool                  `json:"use_cache,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	MaxOutputTokens      *float32                   `json:"maxOutputTokens,omitempty"`
+	ReasoningBudget      *float32                   `json:"reasoning_budget,omitempty"`
+	ReasoningEnabled     *bool                      `json:"reasoning_enabled,omitempty"`
+	ReasoningMode        *ModelParams2ReasoningMode `json:"reasoning_mode,omitempty"`
+	Temperature          *float32                   `json:"temperature,omitempty"`
+	TopK                 *float32                   `json:"topK,omitempty"`
+	TopP                 *float32                   `json:"topP,omitempty"`
+	UseCache             *bool                      `json:"use_cache,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
 }
+
+// ModelParams2ReasoningMode defines model for ModelParams.2.ReasoningMode.
+type ModelParams2ReasoningMode string
 
 // ModelParams3 defines model for ModelParams.3.
 type ModelParams3 struct {
-	ReasoningBudget      *float32               `json:"reasoning_budget,omitempty"`
-	ReasoningEnabled     *bool                  `json:"reasoning_enabled,omitempty"`
-	Temperature          *float32               `json:"temperature,omitempty"`
-	TopK                 *float32               `json:"topK,omitempty"`
-	UseCache             *bool                  `json:"use_cache,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	ReasoningBudget      *float32                   `json:"reasoning_budget,omitempty"`
+	ReasoningEnabled     *bool                      `json:"reasoning_enabled,omitempty"`
+	ReasoningMode        *ModelParams3ReasoningMode `json:"reasoning_mode,omitempty"`
+	Temperature          *float32                   `json:"temperature,omitempty"`
+	TopK                 *float32                   `json:"topK,omitempty"`
+	UseCache             *bool                      `json:"use_cache,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
 }
+
+// ModelParams3ReasoningMode defines model for ModelParams.3.ReasoningMode.
+type ModelParams3ReasoningMode string
 
 // ModelParams4 defines model for ModelParams.4.
 type ModelParams4 struct {
-	ReasoningBudget      *float32               `json:"reasoning_budget,omitempty"`
-	ReasoningEnabled     *bool                  `json:"reasoning_enabled,omitempty"`
-	UseCache             *bool                  `json:"use_cache,omitempty"`
-	AdditionalProperties map[string]interface{} `json:"-"`
+	ReasoningBudget      *float32                   `json:"reasoning_budget,omitempty"`
+	ReasoningEnabled     *bool                      `json:"reasoning_enabled,omitempty"`
+	ReasoningMode        *ModelParams4ReasoningMode `json:"reasoning_mode,omitempty"`
+	UseCache             *bool                      `json:"use_cache,omitempty"`
+	AdditionalProperties map[string]interface{}     `json:"-"`
 }
+
+// ModelParams4ReasoningMode defines model for ModelParams.4.ReasoningMode.
+type ModelParams4ReasoningMode string
 
 // NullableSavedFunctionId Default preprocessor for this project. When set, functions that use preprocessors will use this instead of their built-in default.
 type NullableSavedFunctionId struct {
@@ -8784,8 +9312,12 @@ type PatchExperiment struct {
 // PatchExperiment_InternalMetadata Braintrust-controlled metadata about the experiment.
 type PatchExperiment_InternalMetadata struct {
 	// DatasetFilter BTQL filter payload used to evaluate a subset of a linked dataset.
-	DatasetFilter        nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
-	AdditionalProperties map[string]interface{}                    `json:"-"`
+	DatasetFilter nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
+
+	// RemoteEvalParameters Parameter values submitted by the UI for this remote-eval experiment.
+	RemoteEvalParameters          nullable.Nullable[map[string]interface{}] `json:"remote_eval_parameters,omitempty"`
+	RemoteEvalParametersProjectId nullable.Nullable[openapi_types.UUID]     `json:"remote_eval_parameters_project_id,omitempty"`
+	AdditionalProperties          map[string]interface{}                    `json:"-"`
 }
 
 // PatchFunction defines model for PatchFunction.
@@ -8922,7 +9454,12 @@ type PatchProject struct {
 	Description nullable.Nullable[string] `json:"description,omitempty"`
 
 	// Name Name of the project
-	Name     nullable.Nullable[string] `json:"name,omitempty"`
+	Name nullable.Nullable[string] `json:"name,omitempty"`
+
+	// OnlyIfUnset When provided, patch only settings.user_id_fields or settings.session_id_fields and preserve other settings. True initializes an unset field; false explicitly overrides or clears it. Initialization requires one field path.
+	OnlyIfUnset *bool `json:"only_if_unset,omitempty"`
+
+	// Settings Project settings. Patch operations replace all settings, so make sure you include all settings you want to keep.
 	Settings nullable.Nullable[struct {
 		// BaselineExperimentId The id of the experiment to use as the default baseline for comparisons
 		BaselineExperimentId nullable.Nullable[openapi_types.UUID] `json:"baseline_experiment_id,omitempty"`
@@ -8945,6 +9482,44 @@ type PatchProject struct {
 		// MonitorChartsUseMetricsStart If true, use metrics.start rather than created for monitor chart time bucket dimensions.
 		MonitorChartsUseMetricsStart nullable.Nullable[bool] `json:"monitor_charts_use_metrics_start,omitempty"`
 
+		// PatternAlertDestinations Project-wide Slack, webhook, and PagerDuty destinations for new and reactivated Pattern alerts. An empty array disables alerts.
+		PatternAlertDestinations nullable.Nullable[[]PatchProject_Settings_PatternAlertDestinations_Item] `json:"pattern_alert_destinations,omitempty"`
+
+		// PatternAlertInformational Whether new and reactivated informational Patterns send alerts, independent of `pattern_alert_min_severity`. Unset or null sends alerts for informational Patterns.
+		PatternAlertInformational nullable.Nullable[bool] `json:"pattern_alert_informational,omitempty"`
+
+		// PatternAlertMention Project-wide Slack user or agent and prompt for Pattern alert threads. Applies only to destinations in the selected workspace. Unset or null disables mentions.
+		PatternAlertMention nullable.Nullable[struct {
+			// MentionHandle Username shown for the selected user or agent. Mentions use mention_user_id.
+			MentionHandle *string `json:"mention_handle,omitempty"`
+
+			// MentionPrompt Message posted after the mention in a Pattern alert's thread. {{pattern}} is replaced with a link to the pattern. Defaults to "Please investigate this pattern: {{pattern}}. Review the evidence, identify the root cause, and suggest a fix."
+			MentionPrompt *string `json:"mention_prompt,omitempty"`
+
+			// MentionUserId Slack member ID of the user or agent to mention in a Pattern alert's thread to investigate the pattern.
+			MentionUserId string `json:"mention_user_id"`
+			WorkspaceId   string `json:"workspace_id"`
+		}] `json:"pattern_alert_mention,omitempty"`
+
+		// PatternAlertMinSeverity Lowest severity that sends Pattern alerts: `low`, `medium`, or `high`. New and reactivated Patterns below it don't send alerts, and raising an active Pattern's severity to it or above sends one. Patterns without a severity count as low. Informational Patterns follow `pattern_alert_informational` instead. Unset or null uses medium.
+		PatternAlertMinSeverity nullable.Nullable[PatchProjectSettingsPatternAlertMinSeverity] `json:"pattern_alert_min_severity,omitempty"`
+
+		// PatternExcludedCategories Patterns rubric categories that are turned off for this project. Patterns doesn't look for or assign them.
+		PatternExcludedCategories nullable.Nullable[[]string] `json:"pattern_excluded_categories,omitempty"`
+
+		// PatternSources Sources outside Braintrust that Patterns reads alongside this project's logs, each through a project MCP server. Up to 10 sources can be enabled.
+		PatternSources nullable.Nullable[[]struct {
+			// Disabled Whether Patterns skips this source. Unset means enabled.
+			Disabled *bool `json:"disabled,omitempty"`
+
+			// Instructions What the user wants Patterns to look for in this source, in their own words.
+			Instructions nullable.Nullable[string] `json:"instructions,omitempty"`
+
+			// McpServerId The project MCP server that reads this source.
+			McpServerId openapi_types.UUID `json:"mcp_server_id"`
+			Type        string             `json:"type"`
+		}] `json:"pattern_sources,omitempty"`
+
 		// RemoteEvalSources The remote eval sources to use for the project
 		RemoteEvalSources nullable.Nullable[[]struct {
 			Description nullable.Nullable[string] `json:"description,omitempty"`
@@ -8953,7 +9528,8 @@ type PatchProject struct {
 		}] `json:"remote_eval_sources,omitempty"`
 
 		// RequireAllHumanReviewScores If true, automatically complete a review after every assigned reviewer fills all human review scores visible to them.
-		RequireAllHumanReviewScores nullable.Nullable[bool] `json:"require_all_human_review_scores,omitempty"`
+		RequireAllHumanReviewScores nullable.Nullable[bool]                                         `json:"require_all_human_review_scores,omitempty"`
+		SessionIdFields             nullable.Nullable[[]PatchProject_Settings_SessionIdFields_Item] `json:"session_id_fields,omitempty"`
 
 		// SpanFieldOrder The order of the fields to display in the trace view
 		SpanFieldOrder nullable.Nullable[[]struct {
@@ -8962,8 +9538,109 @@ type PatchProject struct {
 			ObjectType string                                                         `json:"object_type"`
 			Position   string                                                         `json:"position"`
 		}] `json:"spanFieldOrder,omitempty"`
+		UserIdFields nullable.Nullable[[]PatchProject_Settings_UserIdFields_Item] `json:"user_id_fields,omitempty"`
 	}] `json:"settings,omitempty"`
 	UserId nullable.Nullable[string] `json:"user_id,omitempty"`
+}
+
+// PatchProjectSettingsPatternAlertDestinations0 defines model for PatchProject.Settings.PatternAlertDestinations.0.
+type PatchProjectSettingsPatternAlertDestinations0 struct {
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]PatchProject_Settings_PatternAlertDestinations_0_Headers_Item `json:"headers,omitempty"`
+
+	// Type The type of action to take
+	Type PatchProjectSettingsPatternAlertDestinations0Type `json:"type"`
+
+	// Url The webhook URL to send the request to
+	Url string `json:"url"`
+}
+
+// PatchProjectSettingsPatternAlertDestinations0Headers0 defines model for PatchProject.Settings.PatternAlertDestinations.0.Headers.0.
+type PatchProjectSettingsPatternAlertDestinations0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// PatchProjectSettingsPatternAlertDestinations0Headers1 defines model for PatchProject.Settings.PatternAlertDestinations.0.Headers.1.
+type PatchProjectSettingsPatternAlertDestinations0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// PatchProject_Settings_PatternAlertDestinations_0_Headers_Item defines model for PatchProject.Settings.PatternAlertDestinations.0.Headers.Item.
+type PatchProject_Settings_PatternAlertDestinations_0_Headers_Item struct {
+	union json.RawMessage
+}
+
+// PatchProjectSettingsPatternAlertDestinations0Type The type of action to take
+type PatchProjectSettingsPatternAlertDestinations0Type string
+
+// PatchProjectSettingsPatternAlertDestinations1 defines model for PatchProject.Settings.PatternAlertDestinations.1.
+type PatchProjectSettingsPatternAlertDestinations1 struct {
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
+	Channel string `json:"channel"`
+
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// MessageTemplate Custom message template for the alert
+	MessageTemplate *string `json:"message_template,omitempty"`
+
+	// Type The type of action to take
+	Type PatchProjectSettingsPatternAlertDestinations1Type `json:"type"`
+
+	// WorkspaceId The Slack workspace ID to post to
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// PatchProjectSettingsPatternAlertDestinations1Type The type of action to take
+type PatchProjectSettingsPatternAlertDestinations1Type string
+
+// PatchProjectSettingsPatternAlertDestinations2 defines model for PatchProject.Settings.PatternAlertDestinations.2.
+type PatchProjectSettingsPatternAlertDestinations2 struct {
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
+	RoutingKeySecretName openapi_types.UUID                                    `json:"routing_key_secret_name"`
+	Severity             PatchProjectSettingsPatternAlertDestinations2Severity `json:"severity"`
+
+	// Type The type of action to take
+	Type PatchProjectSettingsPatternAlertDestinations2Type `json:"type"`
+}
+
+// PatchProjectSettingsPatternAlertDestinations2Severity defines model for PatchProject.Settings.PatternAlertDestinations.2.Severity.
+type PatchProjectSettingsPatternAlertDestinations2Severity string
+
+// PatchProjectSettingsPatternAlertDestinations2Type The type of action to take
+type PatchProjectSettingsPatternAlertDestinations2Type string
+
+// PatchProject_Settings_PatternAlertDestinations_Item A delivery action available to an automation
+type PatchProject_Settings_PatternAlertDestinations_Item struct {
+	union json.RawMessage
+}
+
+// PatchProjectSettingsPatternAlertMinSeverity Lowest severity that sends Pattern alerts: `low`, `medium`, or `high`. New and reactivated Patterns below it don't send alerts, and raising an active Pattern's severity to it or above sends one. Patterns without a severity count as low. Informational Patterns follow `pattern_alert_informational` instead. Unset or null uses medium.
+type PatchProjectSettingsPatternAlertMinSeverity string
+
+// PatchProjectSettingsSessionIdFields0 BTQL identifier for the application's session ID field in metadata or span_attributes. Quote literal dotted attribute keys.
+type PatchProjectSettingsSessionIdFields0 = string
+
+// PatchProjectSettingsSessionIdFields1 Path to the application's session or conversation identifier in metadata or span_attributes, for example ["metadata", "conversation_id"]. This links turns of one conversation across traces, rather than identifying a user, request, trace, organization, or service account.
+type PatchProjectSettingsSessionIdFields1 = []string
+
+// PatchProject_Settings_SessionIdFields_Item defines model for PatchProject.Settings.SessionIdFields.Item.
+type PatchProject_Settings_SessionIdFields_Item struct {
+	union json.RawMessage
 }
 
 // PatchProjectSettingsSpanFieldOrderLayout0 defines model for PatchProject.Settings.SpanFieldOrder.Layout.0.
@@ -8974,6 +9651,17 @@ type PatchProjectSettingsSpanFieldOrderLayout1 string
 
 // PatchProject_Settings_SpanFieldOrder_Layout defines model for PatchProject.Settings.SpanFieldOrder.Layout.
 type PatchProject_Settings_SpanFieldOrder_Layout struct {
+	union json.RawMessage
+}
+
+// PatchProjectSettingsUserIdFields0 BTQL identifier for the application's user ID field in metadata or span_attributes. Quote literal dotted attribute keys.
+type PatchProjectSettingsUserIdFields0 = string
+
+// PatchProjectSettingsUserIdFields1 Path to the application's end-user identifier in metadata or span_attributes, for example ["metadata", "customer_id"]. This identifies an end user, not a session, request, organization, or the Braintrust user who created the project.
+type PatchProjectSettingsUserIdFields1 = []string
+
+// PatchProject_Settings_UserIdFields_Item defines model for PatchProject.Settings.UserIdFields.Item.
+type PatchProject_Settings_UserIdFields_Item struct {
 	union json.RawMessage
 }
 
@@ -9009,8 +9697,11 @@ type PatchProjectAutomationConfig0 struct {
 
 // PatchProjectAutomationConfig0Action0 defines model for PatchProjectAutomation.Config.0.Action.0.
 type PatchProjectAutomationConfig0Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]PatchProjectAutomation_Config_0_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type PatchProjectAutomationConfig0Action0Type `json:"type"`
@@ -9019,15 +9710,38 @@ type PatchProjectAutomationConfig0Action0 struct {
 	Url string `json:"url"`
 }
 
+// PatchProjectAutomationConfig0Action0Headers0 defines model for PatchProjectAutomation.Config.0.Action.0.Headers.0.
+type PatchProjectAutomationConfig0Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// PatchProjectAutomationConfig0Action0Headers1 defines model for PatchProjectAutomation.Config.0.Action.0.Headers.1.
+type PatchProjectAutomationConfig0Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// PatchProjectAutomation_Config_0_Action_0_Headers_Item defines model for PatchProjectAutomation.Config.0.Action.0.Headers.Item.
+type PatchProjectAutomation_Config_0_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // PatchProjectAutomationConfig0Action0Type The type of action to take
 type PatchProjectAutomationConfig0Action0Type string
 
 // PatchProjectAutomationConfig0Action1 defines model for PatchProjectAutomation.Config.0.Action.1.
 type PatchProjectAutomationConfig0Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -9045,7 +9759,7 @@ type PatchProjectAutomationConfig0Action1Type string
 
 // PatchProjectAutomationConfig0Action2 defines model for PatchProjectAutomation.Config.0.Action.2.
 type PatchProjectAutomationConfig0Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -9239,8 +9953,11 @@ type PatchProjectAutomationConfig4 struct {
 
 // PatchProjectAutomationConfig4Action0 defines model for PatchProjectAutomation.Config.4.Action.0.
 type PatchProjectAutomationConfig4Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]PatchProjectAutomation_Config_4_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type PatchProjectAutomationConfig4Action0Type `json:"type"`
@@ -9249,15 +9966,38 @@ type PatchProjectAutomationConfig4Action0 struct {
 	Url string `json:"url"`
 }
 
+// PatchProjectAutomationConfig4Action0Headers0 defines model for PatchProjectAutomation.Config.4.Action.0.Headers.0.
+type PatchProjectAutomationConfig4Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// PatchProjectAutomationConfig4Action0Headers1 defines model for PatchProjectAutomation.Config.4.Action.0.Headers.1.
+type PatchProjectAutomationConfig4Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// PatchProjectAutomation_Config_4_Action_0_Headers_Item defines model for PatchProjectAutomation.Config.4.Action.0.Headers.Item.
+type PatchProjectAutomation_Config_4_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // PatchProjectAutomationConfig4Action0Type The type of action to take
 type PatchProjectAutomationConfig4Action0Type string
 
 // PatchProjectAutomationConfig4Action1 defines model for PatchProjectAutomation.Config.4.Action.1.
 type PatchProjectAutomationConfig4Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -9275,7 +10015,7 @@ type PatchProjectAutomationConfig4Action1Type string
 
 // PatchProjectAutomationConfig4Action2 defines model for PatchProjectAutomation.Config.4.Action.2.
 type PatchProjectAutomationConfig4Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -10001,6 +10741,15 @@ type PromptParserNullishType string
 // The version id can either be a transaction id (e.g. '1000192656880881099') or a version identifier (e.g. '81cd05ee665fdfb3').
 type PromptVersion = string
 
+// QuickFilterRef defines model for QuickFilterRef.
+type QuickFilterRef struct {
+	Id   openapi_types.UUID `json:"id"`
+	Type QuickFilterRefType `json:"type"`
+}
+
+// QuickFilterRefType defines model for QuickFilterRef.Type.
+type QuickFilterRefType string
+
 // RepoInfo Metadata about the state of the repo when the experiment was created
 type RepoInfo struct {
 	// AuthorEmail Email of the author of the most recent commit
@@ -10160,6 +10909,37 @@ type SavedFunctionId1 struct {
 
 // SavedFunctionId1Type defines model for SavedFunctionId.1.Type.
 type SavedFunctionId1Type string
+
+// SavedPreprocessorId Saved preprocessor that renders traces for the project's pattern questions. The project default when unset.
+type SavedPreprocessorId struct {
+	union json.RawMessage
+}
+
+// SavedPreprocessorId0 defines model for SavedPreprocessorId.0.
+type SavedPreprocessorId0 struct {
+	Id   string                   `json:"id"`
+	Type SavedPreprocessorId0Type `json:"type"`
+
+	// Version The version of the function
+	Version *string `json:"version,omitempty"`
+}
+
+// SavedPreprocessorId0Type defines model for SavedPreprocessorId.0.Type.
+type SavedPreprocessorId0Type string
+
+// SavedPreprocessorId1 defines model for SavedPreprocessorId.1.
+type SavedPreprocessorId1 struct {
+	// FunctionType The type of global function. Defaults to 'preprocessor'.
+	FunctionType *SavedPreprocessorId1FunctionType `json:"function_type,omitempty"`
+	Name         string                            `json:"name"`
+	Type         SavedPreprocessorId1Type          `json:"type"`
+}
+
+// SavedPreprocessorId1FunctionType The type of global function. Defaults to 'preprocessor'.
+type SavedPreprocessorId1FunctionType string
+
+// SavedPreprocessorId1Type defines model for SavedPreprocessorId.1.Type.
+type SavedPreprocessorId1Type string
 
 // ServiceTokenIdParam ServiceToken id
 type ServiceTokenIdParam = string
@@ -10372,10 +11152,10 @@ type TopicAutomationFacetModel string
 type TopicDigestAutomationConfig struct {
 	// Action The Slack action to take when the digest is sent
 	Action struct {
-		// Channel The Slack channel ID to post to
+		// Channel The Slack channel ID or resolved Slack member ID for a direct message
 		Channel string `json:"channel"`
 
-		// FormattingPrompt Instructions for Loop to format content sent to this destination
+		// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 		FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 		// MessageTemplate Custom message template for the alert
@@ -10632,8 +11412,14 @@ type UserIdParam = string
 // The version id is essentially a filter on the latest event transaction id. You can use the `max_xact_id` returned by a past fetch as the version to reproduce that exact fetch.
 type Version = string
 
+// ViewControl defines model for ViewControl.
+type ViewControl struct {
+	union json.RawMessage
+}
+
 // ViewData The view definition
 type ViewData struct {
+	Controls     nullable.Nullable[[]ViewControl]  `json:"controls,omitempty"`
 	CustomCharts interface{}                       `json:"custom_charts,omitempty"`
 	Search       nullable.Nullable[ViewDataSearch] `json:"search,omitempty"`
 }
@@ -10661,16 +11447,17 @@ type ViewOptions struct {
 type ViewOptions0 struct {
 	FreezeColumns nullable.Nullable[bool] `json:"freezeColumns,omitempty"`
 	Options       struct {
-		ChartVisibility nullable.Nullable[map[string]bool]             `json:"chartVisibility,omitempty"`
-		FilterScope     *ViewOptions0OptionsFilterScope                `json:"filterScope,omitempty"`
-		FrameEnd        nullable.Nullable[string]                      `json:"frameEnd,omitempty"`
-		FrameStart      nullable.Nullable[string]                      `json:"frameStart,omitempty"`
-		GroupBy         nullable.Nullable[string]                      `json:"groupBy,omitempty"`
-		ProjectId       nullable.Nullable[string]                      `json:"projectId,omitempty"`
-		RangeValue      nullable.Nullable[string]                      `json:"rangeValue,omitempty"`
-		SpanType        nullable.Nullable[ViewOptions0OptionsSpanType] `json:"spanType,omitempty"`
-		Type            nullable.Nullable[ViewOptions0OptionsType]     `json:"type,omitempty"`
-		TzUTC           nullable.Nullable[bool]                        `json:"tzUTC,omitempty"`
+		ChartVisibility nullable.Nullable[map[string]bool]                      `json:"chartVisibility,omitempty"`
+		FilterScope     *ViewOptions0OptionsFilterScope                         `json:"filterScope,omitempty"`
+		FrameEnd        nullable.Nullable[string]                               `json:"frameEnd,omitempty"`
+		FrameStart      nullable.Nullable[string]                               `json:"frameStart,omitempty"`
+		GroupBy         nullable.Nullable[string]                               `json:"groupBy,omitempty"`
+		ProjectId       nullable.Nullable[string]                               `json:"projectId,omitempty"`
+		RangeValue      nullable.Nullable[string]                               `json:"rangeValue,omitempty"`
+		SpanType        nullable.Nullable[ViewOptions0OptionsSpanType]          `json:"spanType,omitempty"`
+		TargetInterval  nullable.Nullable[ViewOptions_0_Options_TargetInterval] `json:"targetInterval,omitempty"`
+		Type            nullable.Nullable[ViewOptions0OptionsType]              `json:"type,omitempty"`
+		TzUTC           nullable.Nullable[bool]                                 `json:"tzUTC,omitempty"`
 	} `json:"options"`
 	ViewType ViewOptions0ViewType `json:"viewType"`
 }
@@ -10680,6 +11467,17 @@ type ViewOptions0OptionsFilterScope string
 
 // ViewOptions0OptionsSpanType defines model for ViewOptions.0.Options.SpanType.
 type ViewOptions0OptionsSpanType string
+
+// ViewOptions0OptionsTargetInterval0 defines model for ViewOptions.0.Options.TargetInterval.0.
+type ViewOptions0OptionsTargetInterval0 string
+
+// ViewOptions0OptionsTargetInterval1 defines model for ViewOptions.0.Options.TargetInterval.1.
+type ViewOptions0OptionsTargetInterval1 = int
+
+// ViewOptions_0_Options_TargetInterval defines model for ViewOptions.0.Options.TargetInterval.
+type ViewOptions_0_Options_TargetInterval struct {
+	union json.RawMessage
+}
 
 // ViewOptions0OptionsType defines model for ViewOptions.0.Options.Type.
 type ViewOptions0OptionsType string
@@ -10784,7 +11582,10 @@ type WindowedAutomationConfig struct {
 
 		// AutoApproveTools Write tools that may run without interactive approval
 		AutoApproveTools *[]string `json:"auto_approve_tools,omitempty"`
-		EndpointName     *string   `json:"endpoint_name,omitempty"`
+		Digest           *struct {
+			WritingStyle WindowedAutomationConfigLoopDigestWritingStyle `json:"writing_style"`
+		} `json:"digest,omitempty"`
+		EndpointName *string `json:"endpoint_name,omitempty"`
 
 		// Harness Required for an explicit model selection. Currently only Codex is supported.
 		Harness *WindowedAutomationConfigLoopHarness `json:"harness,omitempty"`
@@ -10805,6 +11606,18 @@ type WindowedAutomationConfig struct {
 			Type WindowedAutomationConfigLoopTargetType `json:"type"`
 		} `json:"target,omitempty"`
 	} `json:"loop,omitempty"`
+
+	// Patterns Settings of the Patterns automation
+	Patterns *struct {
+		// Classification Answer pattern questions on new traces as they are logged. Off when unset.
+		Classification *struct {
+			// DailyTargetUsd Dollars a day to aim for when answering pattern questions on new traces. Sets the sampling rate; not a hard cap
+			DailyTargetUsd float32 `json:"daily_target_usd"`
+		} `json:"classification,omitempty"`
+
+		// Preprocessor Saved preprocessor that renders traces for the project's pattern questions. The project default when unset.
+		Preprocessor *SavedPreprocessorId `json:"preprocessor,omitempty"`
+	} `json:"patterns,omitempty"`
 
 	// ProductOrigin The product surface that created and manages the automation
 	ProductOrigin nullable.Nullable[WindowedAutomationConfigProductOrigin] `json:"product_origin,omitempty"`
@@ -10852,8 +11665,11 @@ type WindowedAutomationConfig struct {
 
 // WindowedAutomationConfigActions0 defines model for WindowedAutomationConfig.Actions.0.
 type WindowedAutomationConfigActions0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]WindowedAutomationConfig_Actions_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type WindowedAutomationConfigActions0Type `json:"type"`
@@ -10862,15 +11678,38 @@ type WindowedAutomationConfigActions0 struct {
 	Url string `json:"url"`
 }
 
+// WindowedAutomationConfigActions0Headers0 defines model for WindowedAutomationConfig.Actions.0.Headers.0.
+type WindowedAutomationConfigActions0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// WindowedAutomationConfigActions0Headers1 defines model for WindowedAutomationConfig.Actions.0.Headers.1.
+type WindowedAutomationConfigActions0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// WindowedAutomationConfig_Actions_0_Headers_Item defines model for WindowedAutomationConfig.actions.0.headers.Item.
+type WindowedAutomationConfig_Actions_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // WindowedAutomationConfigActions0Type The type of action to take
 type WindowedAutomationConfigActions0Type string
 
 // WindowedAutomationConfigActions1 defines model for WindowedAutomationConfig.Actions.1.
 type WindowedAutomationConfigActions1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -10888,7 +11727,7 @@ type WindowedAutomationConfigActions1Type string
 
 // WindowedAutomationConfigActions2 defines model for WindowedAutomationConfig.Actions.2.
 type WindowedAutomationConfigActions2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -10912,6 +11751,9 @@ type WindowedAutomationConfig_Actions_Item struct {
 
 // WindowedAutomationConfigEventType The type of automation.
 type WindowedAutomationConfigEventType string
+
+// WindowedAutomationConfigLoopDigestWritingStyle defines model for WindowedAutomationConfig.Loop.Digest.WritingStyle.
+type WindowedAutomationConfigLoopDigestWritingStyle string
 
 // WindowedAutomationConfigLoopHarness Required for an explicit model selection. Currently only Codex is supported.
 type WindowedAutomationConfigLoopHarness string
@@ -11080,8 +11922,14 @@ type EnvVarObjectIdParameter = EnvVarObjectId
 // EnvVarObjectTypeParameter The type of the object the environment variable is scoped for
 type EnvVarObjectTypeParameter = EnvVarObjectType
 
+// EnvVarSecretCategoryParameter The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials
+type EnvVarSecretCategoryParameter = EnvVarSecretCategoryFilter
+
 // ExperimentIdParamParameter Experiment id
 type ExperimentIdParamParameter = ExperimentIdParam
+
+// ExperimentMetadataParameter Filter experiments by metadata. Pass a JSON-serialized object, such as `{"model":"gpt-5","config":{"temperature":0}}`. Only experiments whose metadata matches all specified filter keys and values are returned. Nested object values filter on nested keys. Array values are not supported. The object must contain at least one key; an empty object (`{}`) matches no experiments.
+type ExperimentMetadataParameter = ExperimentMetadata
 
 // ExperimentNameParameter Name of the experiment to search for
 type ExperimentNameParameter = ExperimentName
@@ -11513,10 +12361,13 @@ type GetEnvVarParams struct {
 	EnvVarName *EnvVarNameParameter `form:"env_var_name,omitempty" json:"env_var_name,omitempty"`
 
 	// ObjectType The type of the object the environment variable is scoped for
-	ObjectType *EnvVarObjectTypeParameter `form:"object_type,omitempty" json:"object_type,omitempty"`
+	ObjectType EnvVarObjectTypeParameter `form:"object_type" json:"object_type"`
 
 	// ObjectId The id of the object the environment variable is scoped for
-	ObjectId *EnvVarObjectIdParameter `form:"object_id,omitempty" json:"object_id,omitempty"`
+	ObjectId EnvVarObjectIdParameter `form:"object_id" json:"object_id"`
+
+	// EnvVarSecretCategoryParameter The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials
+	EnvVarSecretCategoryParameter *EnvVarSecretCategoryParameter `form:"secret_category,omitempty" json:"secret_category,omitempty"`
 }
 
 // PostEnvVarJSONBody defines parameters for PostEnvVar.
@@ -11533,15 +12384,21 @@ type PostEnvVarJSONBody struct {
 	// ObjectType The type of the object the environment variable is scoped for
 	ObjectType PostEnvVarJSONBodyObjectType `json:"object_type"`
 
+	// SecretCategory The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials
+	SecretCategory *PostEnvVarJSONBodySecretCategory `json:"secret_category,omitempty"`
+
 	// SecretType Optional classification for the secret (for example, the AI provider name)
 	SecretType nullable.Nullable[string] `json:"secret_type,omitempty"`
 
 	// Value The value of the environment variable. Will be encrypted at rest.
-	Value nullable.Nullable[string] `json:"value,omitempty"`
+	Value string `json:"value"`
 }
 
 // PostEnvVarJSONBodyObjectType defines parameters for PostEnvVar.
 type PostEnvVarJSONBodyObjectType string
+
+// PostEnvVarJSONBodySecretCategory defines parameters for PostEnvVar.
+type PostEnvVarJSONBodySecretCategory string
 
 // PutEnvVarJSONBody defines parameters for PutEnvVar.
 type PutEnvVarJSONBody struct {
@@ -11557,15 +12414,21 @@ type PutEnvVarJSONBody struct {
 	// ObjectType The type of the object the environment variable is scoped for
 	ObjectType PutEnvVarJSONBodyObjectType `json:"object_type"`
 
+	// SecretCategory The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials
+	SecretCategory *PutEnvVarJSONBodySecretCategory `json:"secret_category,omitempty"`
+
 	// SecretType Optional classification for the secret (for example, the AI provider name)
 	SecretType nullable.Nullable[string] `json:"secret_type,omitempty"`
 
 	// Value The value of the environment variable. Will be encrypted at rest.
-	Value nullable.Nullable[string] `json:"value,omitempty"`
+	Value string `json:"value"`
 }
 
 // PutEnvVarJSONBodyObjectType defines parameters for PutEnvVar.
 type PutEnvVarJSONBodyObjectType string
+
+// PutEnvVarJSONBodySecretCategory defines parameters for PutEnvVar.
+type PutEnvVarJSONBodySecretCategory string
 
 // PatchEnvVarIdJSONBody defines parameters for PatchEnvVarId.
 type PatchEnvVarIdJSONBody struct {
@@ -11608,6 +12471,9 @@ type GetExperimentParams struct {
 
 	// ProjectId Project id
 	ProjectId *ProjectIdQueryParameter `form:"project_id,omitempty" json:"project_id,omitempty"`
+
+	// Metadata Filter experiments by metadata. Pass a JSON-serialized object, such as `{"model":"gpt-5","config":{"temperature":0}}`. Only experiments whose metadata matches all specified filter keys and values are returned. Nested object values filter on nested keys. Array values are not supported. The object must contain at least one key; an empty object (`{}`) matches no experiments.
+	Metadata *ExperimentMetadataParameter `form:"metadata,omitempty" json:"metadata,omitempty"`
 
 	// OrgName Filter search results to within a particular organization
 	OrgName *OrgNameParameter `form:"org_name,omitempty" json:"org_name,omitempty"`
@@ -12426,6 +13292,22 @@ func (a *CreateExperiment_InternalMetadata) UnmarshalJSON(b []byte) error {
 		delete(object, "dataset_filter")
 	}
 
+	if raw, found := object["remote_eval_parameters"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParameters)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters': %w", err)
+		}
+		delete(object, "remote_eval_parameters")
+	}
+
+	if raw, found := object["remote_eval_parameters_project_id"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters_project_id': %w", err)
+		}
+		delete(object, "remote_eval_parameters_project_id")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -12449,6 +13331,20 @@ func (a CreateExperiment_InternalMetadata) MarshalJSON() ([]byte, error) {
 		object["dataset_filter"], err = json.Marshal(a.DatasetFilter)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'dataset_filter': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParameters != nil {
+		object["remote_eval_parameters"], err = json.Marshal(a.RemoteEvalParameters)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParametersProjectId != nil {
+		object["remote_eval_parameters_project_id"], err = json.Marshal(a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters_project_id': %w", err)
 		}
 	}
 
@@ -12494,6 +13390,22 @@ func (a *InsertDatasetEvent_Metadata) UnmarshalJSON(b []byte) error {
 		delete(object, "model")
 	}
 
+	if raw, found := object["requested_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.RequestedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'requested_service_tier': %w", err)
+		}
+		delete(object, "requested_service_tier")
+	}
+
+	if raw, found := object["served_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.ServedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'served_service_tier': %w", err)
+		}
+		delete(object, "served_service_tier")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -12517,6 +13429,20 @@ func (a InsertDatasetEvent_Metadata) MarshalJSON() ([]byte, error) {
 		object["model"], err = json.Marshal(a.Model)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'model': %w", err)
+		}
+	}
+
+	if a.RequestedServiceTier != nil {
+		object["requested_service_tier"], err = json.Marshal(a.RequestedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'requested_service_tier': %w", err)
+		}
+	}
+
+	if a.ServedServiceTier != nil {
+		object["served_service_tier"], err = json.Marshal(a.ServedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'served_service_tier': %w", err)
 		}
 	}
 
@@ -12660,6 +13586,22 @@ func (a *InsertExperimentEvent_Metadata) UnmarshalJSON(b []byte) error {
 		delete(object, "model")
 	}
 
+	if raw, found := object["requested_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.RequestedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'requested_service_tier': %w", err)
+		}
+		delete(object, "requested_service_tier")
+	}
+
+	if raw, found := object["served_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.ServedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'served_service_tier': %w", err)
+		}
+		delete(object, "served_service_tier")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -12683,6 +13625,20 @@ func (a InsertExperimentEvent_Metadata) MarshalJSON() ([]byte, error) {
 		object["model"], err = json.Marshal(a.Model)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'model': %w", err)
+		}
+	}
+
+	if a.RequestedServiceTier != nil {
+		object["requested_service_tier"], err = json.Marshal(a.RequestedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'requested_service_tier': %w", err)
+		}
+	}
+
+	if a.ServedServiceTier != nil {
+		object["served_service_tier"], err = json.Marshal(a.ServedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'served_service_tier': %w", err)
 		}
 	}
 
@@ -12967,12 +13923,28 @@ func (a *ModelParams0) UnmarshalJSON(b []byte) error {
 		delete(object, "reasoning_enabled")
 	}
 
+	if raw, found := object["reasoning_mode"]; found {
+		err = json.Unmarshal(raw, &a.ReasoningMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'reasoning_mode': %w", err)
+		}
+		delete(object, "reasoning_mode")
+	}
+
 	if raw, found := object["response_format"]; found {
 		err = json.Unmarshal(raw, &a.ResponseFormat)
 		if err != nil {
 			return fmt.Errorf("error reading 'response_format': %w", err)
 		}
 		delete(object, "response_format")
+	}
+
+	if raw, found := object["service_tier"]; found {
+		err = json.Unmarshal(raw, &a.ServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'service_tier': %w", err)
+		}
+		delete(object, "service_tier")
 	}
 
 	if raw, found := object["stop"]; found {
@@ -13112,10 +14084,24 @@ func (a ModelParams0) MarshalJSON() ([]byte, error) {
 		}
 	}
 
+	if a.ReasoningMode != nil {
+		object["reasoning_mode"], err = json.Marshal(a.ReasoningMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'reasoning_mode': %w", err)
+		}
+	}
+
 	if a.ResponseFormat != nil {
 		object["response_format"], err = json.Marshal(a.ResponseFormat)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'response_format': %w", err)
+		}
+	}
+
+	if a.ServiceTier != nil {
+		object["service_tier"], err = json.Marshal(a.ServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'service_tier': %w", err)
 		}
 	}
 
@@ -13295,6 +14281,14 @@ func (a *ModelParams1) UnmarshalJSON(b []byte) error {
 		delete(object, "reasoning_enabled")
 	}
 
+	if raw, found := object["reasoning_mode"]; found {
+		err = json.Unmarshal(raw, &a.ReasoningMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'reasoning_mode': %w", err)
+		}
+		delete(object, "reasoning_mode")
+	}
+
 	if raw, found := object["stop_sequences"]; found {
 		err = json.Unmarshal(raw, &a.StopSequences)
 		if err != nil {
@@ -13377,6 +14371,13 @@ func (a ModelParams1) MarshalJSON() ([]byte, error) {
 		object["reasoning_enabled"], err = json.Marshal(a.ReasoningEnabled)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'reasoning_enabled': %w", err)
+		}
+	}
+
+	if a.ReasoningMode != nil {
+		object["reasoning_mode"], err = json.Marshal(a.ReasoningMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'reasoning_mode': %w", err)
 		}
 	}
 
@@ -13471,6 +14472,14 @@ func (a *ModelParams2) UnmarshalJSON(b []byte) error {
 		delete(object, "reasoning_enabled")
 	}
 
+	if raw, found := object["reasoning_mode"]; found {
+		err = json.Unmarshal(raw, &a.ReasoningMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'reasoning_mode': %w", err)
+		}
+		delete(object, "reasoning_mode")
+	}
+
 	if raw, found := object["temperature"]; found {
 		err = json.Unmarshal(raw, &a.Temperature)
 		if err != nil {
@@ -13540,6 +14549,13 @@ func (a ModelParams2) MarshalJSON() ([]byte, error) {
 		object["reasoning_enabled"], err = json.Marshal(a.ReasoningEnabled)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'reasoning_enabled': %w", err)
+		}
+	}
+
+	if a.ReasoningMode != nil {
+		object["reasoning_mode"], err = json.Marshal(a.ReasoningMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'reasoning_mode': %w", err)
 		}
 	}
 
@@ -13621,6 +14637,14 @@ func (a *ModelParams3) UnmarshalJSON(b []byte) error {
 		delete(object, "reasoning_enabled")
 	}
 
+	if raw, found := object["reasoning_mode"]; found {
+		err = json.Unmarshal(raw, &a.ReasoningMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'reasoning_mode': %w", err)
+		}
+		delete(object, "reasoning_mode")
+	}
+
 	if raw, found := object["temperature"]; found {
 		err = json.Unmarshal(raw, &a.Temperature)
 		if err != nil {
@@ -13675,6 +14699,13 @@ func (a ModelParams3) MarshalJSON() ([]byte, error) {
 		object["reasoning_enabled"], err = json.Marshal(a.ReasoningEnabled)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'reasoning_enabled': %w", err)
+		}
+	}
+
+	if a.ReasoningMode != nil {
+		object["reasoning_mode"], err = json.Marshal(a.ReasoningMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'reasoning_mode': %w", err)
 		}
 	}
 
@@ -13749,6 +14780,14 @@ func (a *ModelParams4) UnmarshalJSON(b []byte) error {
 		delete(object, "reasoning_enabled")
 	}
 
+	if raw, found := object["reasoning_mode"]; found {
+		err = json.Unmarshal(raw, &a.ReasoningMode)
+		if err != nil {
+			return fmt.Errorf("error reading 'reasoning_mode': %w", err)
+		}
+		delete(object, "reasoning_mode")
+	}
+
 	if raw, found := object["use_cache"]; found {
 		err = json.Unmarshal(raw, &a.UseCache)
 		if err != nil {
@@ -13787,6 +14826,13 @@ func (a ModelParams4) MarshalJSON() ([]byte, error) {
 		object["reasoning_enabled"], err = json.Marshal(a.ReasoningEnabled)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'reasoning_enabled': %w", err)
+		}
+	}
+
+	if a.ReasoningMode != nil {
+		object["reasoning_mode"], err = json.Marshal(a.ReasoningMode)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'reasoning_mode': %w", err)
 		}
 	}
 
@@ -13839,6 +14885,22 @@ func (a *PatchExperiment_InternalMetadata) UnmarshalJSON(b []byte) error {
 		delete(object, "dataset_filter")
 	}
 
+	if raw, found := object["remote_eval_parameters"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParameters)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters': %w", err)
+		}
+		delete(object, "remote_eval_parameters")
+	}
+
+	if raw, found := object["remote_eval_parameters_project_id"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters_project_id': %w", err)
+		}
+		delete(object, "remote_eval_parameters_project_id")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -13862,6 +14924,20 @@ func (a PatchExperiment_InternalMetadata) MarshalJSON() ([]byte, error) {
 		object["dataset_filter"], err = json.Marshal(a.DatasetFilter)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'dataset_filter': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParameters != nil {
+		object["remote_eval_parameters"], err = json.Marshal(a.RemoteEvalParameters)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParametersProjectId != nil {
+		object["remote_eval_parameters_project_id"], err = json.Marshal(a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters_project_id': %w", err)
 		}
 	}
 
@@ -14991,6 +16067,68 @@ func (t *CodeBundle_Location) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsCreateProjectAutomationConfig0Action0Headers0 returns the union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item as a CreateProjectAutomationConfig0Action0Headers0
+func (t CreateProjectAutomation_Config_0_Action_0_Headers_Item) AsCreateProjectAutomationConfig0Action0Headers0() (CreateProjectAutomationConfig0Action0Headers0, error) {
+	var body CreateProjectAutomationConfig0Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateProjectAutomationConfig0Action0Headers0 overwrites any union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item as the provided CreateProjectAutomationConfig0Action0Headers0
+func (t *CreateProjectAutomation_Config_0_Action_0_Headers_Item) FromCreateProjectAutomationConfig0Action0Headers0(v CreateProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateProjectAutomationConfig0Action0Headers0 performs a merge with any union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item, using the provided CreateProjectAutomationConfig0Action0Headers0
+func (t *CreateProjectAutomation_Config_0_Action_0_Headers_Item) MergeCreateProjectAutomationConfig0Action0Headers0(v CreateProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateProjectAutomationConfig0Action0Headers1 returns the union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item as a CreateProjectAutomationConfig0Action0Headers1
+func (t CreateProjectAutomation_Config_0_Action_0_Headers_Item) AsCreateProjectAutomationConfig0Action0Headers1() (CreateProjectAutomationConfig0Action0Headers1, error) {
+	var body CreateProjectAutomationConfig0Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateProjectAutomationConfig0Action0Headers1 overwrites any union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item as the provided CreateProjectAutomationConfig0Action0Headers1
+func (t *CreateProjectAutomation_Config_0_Action_0_Headers_Item) FromCreateProjectAutomationConfig0Action0Headers1(v CreateProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateProjectAutomationConfig0Action0Headers1 performs a merge with any union data inside the CreateProjectAutomation_Config_0_Action_0_Headers_Item, using the provided CreateProjectAutomationConfig0Action0Headers1
+func (t *CreateProjectAutomation_Config_0_Action_0_Headers_Item) MergeCreateProjectAutomationConfig0Action0Headers1(v CreateProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateProjectAutomation_Config_0_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateProjectAutomation_Config_0_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsCreateProjectAutomationConfig0Action0 returns the union data inside the CreateProjectAutomation_Config_0_Action as a CreateProjectAutomationConfig0Action0
 func (t CreateProjectAutomation_Config_0_Action) AsCreateProjectAutomationConfig0Action0() (CreateProjectAutomationConfig0Action0, error) {
 	var body CreateProjectAutomationConfig0Action0
@@ -15313,6 +16451,68 @@ func (t CreateProjectAutomation_Config_1_Scope) MarshalJSON() ([]byte, error) {
 }
 
 func (t *CreateProjectAutomation_Config_1_Scope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsCreateProjectAutomationConfig4Action0Headers0 returns the union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item as a CreateProjectAutomationConfig4Action0Headers0
+func (t CreateProjectAutomation_Config_4_Action_0_Headers_Item) AsCreateProjectAutomationConfig4Action0Headers0() (CreateProjectAutomationConfig4Action0Headers0, error) {
+	var body CreateProjectAutomationConfig4Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateProjectAutomationConfig4Action0Headers0 overwrites any union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item as the provided CreateProjectAutomationConfig4Action0Headers0
+func (t *CreateProjectAutomation_Config_4_Action_0_Headers_Item) FromCreateProjectAutomationConfig4Action0Headers0(v CreateProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateProjectAutomationConfig4Action0Headers0 performs a merge with any union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item, using the provided CreateProjectAutomationConfig4Action0Headers0
+func (t *CreateProjectAutomation_Config_4_Action_0_Headers_Item) MergeCreateProjectAutomationConfig4Action0Headers0(v CreateProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsCreateProjectAutomationConfig4Action0Headers1 returns the union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item as a CreateProjectAutomationConfig4Action0Headers1
+func (t CreateProjectAutomation_Config_4_Action_0_Headers_Item) AsCreateProjectAutomationConfig4Action0Headers1() (CreateProjectAutomationConfig4Action0Headers1, error) {
+	var body CreateProjectAutomationConfig4Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromCreateProjectAutomationConfig4Action0Headers1 overwrites any union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item as the provided CreateProjectAutomationConfig4Action0Headers1
+func (t *CreateProjectAutomation_Config_4_Action_0_Headers_Item) FromCreateProjectAutomationConfig4Action0Headers1(v CreateProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeCreateProjectAutomationConfig4Action0Headers1 performs a merge with any union data inside the CreateProjectAutomation_Config_4_Action_0_Headers_Item, using the provided CreateProjectAutomationConfig4Action0Headers1
+func (t *CreateProjectAutomation_Config_4_Action_0_Headers_Item) MergeCreateProjectAutomationConfig4Action0Headers1(v CreateProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t CreateProjectAutomation_Config_4_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *CreateProjectAutomation_Config_4_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -16219,6 +17419,68 @@ func (t *FunctionData_1_Data_0_Location) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsFunctionData1Data1RuntimeContextSdkMajorVersion0 returns the union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion as a FunctionData1Data1RuntimeContextSdkMajorVersion0
+func (t FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) AsFunctionData1Data1RuntimeContextSdkMajorVersion0() (FunctionData1Data1RuntimeContextSdkMajorVersion0, error) {
+	var body FunctionData1Data1RuntimeContextSdkMajorVersion0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFunctionData1Data1RuntimeContextSdkMajorVersion0 overwrites any union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion as the provided FunctionData1Data1RuntimeContextSdkMajorVersion0
+func (t *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) FromFunctionData1Data1RuntimeContextSdkMajorVersion0(v FunctionData1Data1RuntimeContextSdkMajorVersion0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFunctionData1Data1RuntimeContextSdkMajorVersion0 performs a merge with any union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion, using the provided FunctionData1Data1RuntimeContextSdkMajorVersion0
+func (t *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) MergeFunctionData1Data1RuntimeContextSdkMajorVersion0(v FunctionData1Data1RuntimeContextSdkMajorVersion0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFunctionData1Data1RuntimeContextSdkMajorVersion1 returns the union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion as a FunctionData1Data1RuntimeContextSdkMajorVersion1
+func (t FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) AsFunctionData1Data1RuntimeContextSdkMajorVersion1() (FunctionData1Data1RuntimeContextSdkMajorVersion1, error) {
+	var body FunctionData1Data1RuntimeContextSdkMajorVersion1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFunctionData1Data1RuntimeContextSdkMajorVersion1 overwrites any union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion as the provided FunctionData1Data1RuntimeContextSdkMajorVersion1
+func (t *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) FromFunctionData1Data1RuntimeContextSdkMajorVersion1(v FunctionData1Data1RuntimeContextSdkMajorVersion1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFunctionData1Data1RuntimeContextSdkMajorVersion1 performs a merge with any union data inside the FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion, using the provided FunctionData1Data1RuntimeContextSdkMajorVersion1
+func (t *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) MergeFunctionData1Data1RuntimeContextSdkMajorVersion1(v FunctionData1Data1RuntimeContextSdkMajorVersion1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *FunctionData_1_Data_1_RuntimeContext_SdkMajorVersion) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsFunctionData1Data0 returns the union data inside the FunctionData_1_Data as a FunctionData1Data0
 func (t FunctionData_1_Data) AsFunctionData1Data0() (FunctionData1Data0, error) {
 	var body FunctionData1Data0
@@ -17111,6 +18373,68 @@ func (t FunctionDataNullish_1_Data_0_Location) MarshalJSON() ([]byte, error) {
 }
 
 func (t *FunctionDataNullish_1_Data_0_Location) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 returns the union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion as a FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0
+func (t FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) AsFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0() (FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0, error) {
+	var body FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 overwrites any union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion as the provided FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0
+func (t *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) FromFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0(v FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0 performs a merge with any union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion, using the provided FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0
+func (t *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) MergeFunctionDataNullish1Data1RuntimeContextSdkMajorVersion0(v FunctionDataNullish1Data1RuntimeContextSdkMajorVersion0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 returns the union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion as a FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1
+func (t FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) AsFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1() (FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1, error) {
+	var body FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 overwrites any union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion as the provided FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1
+func (t *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) FromFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1(v FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1 performs a merge with any union data inside the FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion, using the provided FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1
+func (t *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) MergeFunctionDataNullish1Data1RuntimeContextSdkMajorVersion1(v FunctionDataNullish1Data1RuntimeContextSdkMajorVersion1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *FunctionDataNullish_1_Data_1_RuntimeContext_SdkMajorVersion) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -18451,6 +19775,218 @@ func (t *OnlineScoreConfig_Scorers_Item) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsPatchProjectSettingsPatternAlertDestinations0Headers0 returns the union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item as a PatchProjectSettingsPatternAlertDestinations0Headers0
+func (t PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) AsPatchProjectSettingsPatternAlertDestinations0Headers0() (PatchProjectSettingsPatternAlertDestinations0Headers0, error) {
+	var body PatchProjectSettingsPatternAlertDestinations0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsPatternAlertDestinations0Headers0 overwrites any union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item as the provided PatchProjectSettingsPatternAlertDestinations0Headers0
+func (t *PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) FromPatchProjectSettingsPatternAlertDestinations0Headers0(v PatchProjectSettingsPatternAlertDestinations0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsPatternAlertDestinations0Headers0 performs a merge with any union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item, using the provided PatchProjectSettingsPatternAlertDestinations0Headers0
+func (t *PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) MergePatchProjectSettingsPatternAlertDestinations0Headers0(v PatchProjectSettingsPatternAlertDestinations0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectSettingsPatternAlertDestinations0Headers1 returns the union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item as a PatchProjectSettingsPatternAlertDestinations0Headers1
+func (t PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) AsPatchProjectSettingsPatternAlertDestinations0Headers1() (PatchProjectSettingsPatternAlertDestinations0Headers1, error) {
+	var body PatchProjectSettingsPatternAlertDestinations0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsPatternAlertDestinations0Headers1 overwrites any union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item as the provided PatchProjectSettingsPatternAlertDestinations0Headers1
+func (t *PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) FromPatchProjectSettingsPatternAlertDestinations0Headers1(v PatchProjectSettingsPatternAlertDestinations0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsPatternAlertDestinations0Headers1 performs a merge with any union data inside the PatchProject_Settings_PatternAlertDestinations_0_Headers_Item, using the provided PatchProjectSettingsPatternAlertDestinations0Headers1
+func (t *PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) MergePatchProjectSettingsPatternAlertDestinations0Headers1(v PatchProjectSettingsPatternAlertDestinations0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProject_Settings_PatternAlertDestinations_0_Headers_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPatchProjectSettingsPatternAlertDestinations0 returns the union data inside the PatchProject_Settings_PatternAlertDestinations_Item as a PatchProjectSettingsPatternAlertDestinations0
+func (t PatchProject_Settings_PatternAlertDestinations_Item) AsPatchProjectSettingsPatternAlertDestinations0() (PatchProjectSettingsPatternAlertDestinations0, error) {
+	var body PatchProjectSettingsPatternAlertDestinations0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsPatternAlertDestinations0 overwrites any union data inside the PatchProject_Settings_PatternAlertDestinations_Item as the provided PatchProjectSettingsPatternAlertDestinations0
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) FromPatchProjectSettingsPatternAlertDestinations0(v PatchProjectSettingsPatternAlertDestinations0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsPatternAlertDestinations0 performs a merge with any union data inside the PatchProject_Settings_PatternAlertDestinations_Item, using the provided PatchProjectSettingsPatternAlertDestinations0
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) MergePatchProjectSettingsPatternAlertDestinations0(v PatchProjectSettingsPatternAlertDestinations0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectSettingsPatternAlertDestinations1 returns the union data inside the PatchProject_Settings_PatternAlertDestinations_Item as a PatchProjectSettingsPatternAlertDestinations1
+func (t PatchProject_Settings_PatternAlertDestinations_Item) AsPatchProjectSettingsPatternAlertDestinations1() (PatchProjectSettingsPatternAlertDestinations1, error) {
+	var body PatchProjectSettingsPatternAlertDestinations1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsPatternAlertDestinations1 overwrites any union data inside the PatchProject_Settings_PatternAlertDestinations_Item as the provided PatchProjectSettingsPatternAlertDestinations1
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) FromPatchProjectSettingsPatternAlertDestinations1(v PatchProjectSettingsPatternAlertDestinations1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsPatternAlertDestinations1 performs a merge with any union data inside the PatchProject_Settings_PatternAlertDestinations_Item, using the provided PatchProjectSettingsPatternAlertDestinations1
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) MergePatchProjectSettingsPatternAlertDestinations1(v PatchProjectSettingsPatternAlertDestinations1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectSettingsPatternAlertDestinations2 returns the union data inside the PatchProject_Settings_PatternAlertDestinations_Item as a PatchProjectSettingsPatternAlertDestinations2
+func (t PatchProject_Settings_PatternAlertDestinations_Item) AsPatchProjectSettingsPatternAlertDestinations2() (PatchProjectSettingsPatternAlertDestinations2, error) {
+	var body PatchProjectSettingsPatternAlertDestinations2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsPatternAlertDestinations2 overwrites any union data inside the PatchProject_Settings_PatternAlertDestinations_Item as the provided PatchProjectSettingsPatternAlertDestinations2
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) FromPatchProjectSettingsPatternAlertDestinations2(v PatchProjectSettingsPatternAlertDestinations2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsPatternAlertDestinations2 performs a merge with any union data inside the PatchProject_Settings_PatternAlertDestinations_Item, using the provided PatchProjectSettingsPatternAlertDestinations2
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) MergePatchProjectSettingsPatternAlertDestinations2(v PatchProjectSettingsPatternAlertDestinations2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProject_Settings_PatternAlertDestinations_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProject_Settings_PatternAlertDestinations_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPatchProjectSettingsSessionIdFields0 returns the union data inside the PatchProject_Settings_SessionIdFields_Item as a PatchProjectSettingsSessionIdFields0
+func (t PatchProject_Settings_SessionIdFields_Item) AsPatchProjectSettingsSessionIdFields0() (PatchProjectSettingsSessionIdFields0, error) {
+	var body PatchProjectSettingsSessionIdFields0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsSessionIdFields0 overwrites any union data inside the PatchProject_Settings_SessionIdFields_Item as the provided PatchProjectSettingsSessionIdFields0
+func (t *PatchProject_Settings_SessionIdFields_Item) FromPatchProjectSettingsSessionIdFields0(v PatchProjectSettingsSessionIdFields0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsSessionIdFields0 performs a merge with any union data inside the PatchProject_Settings_SessionIdFields_Item, using the provided PatchProjectSettingsSessionIdFields0
+func (t *PatchProject_Settings_SessionIdFields_Item) MergePatchProjectSettingsSessionIdFields0(v PatchProjectSettingsSessionIdFields0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectSettingsSessionIdFields1 returns the union data inside the PatchProject_Settings_SessionIdFields_Item as a PatchProjectSettingsSessionIdFields1
+func (t PatchProject_Settings_SessionIdFields_Item) AsPatchProjectSettingsSessionIdFields1() (PatchProjectSettingsSessionIdFields1, error) {
+	var body PatchProjectSettingsSessionIdFields1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsSessionIdFields1 overwrites any union data inside the PatchProject_Settings_SessionIdFields_Item as the provided PatchProjectSettingsSessionIdFields1
+func (t *PatchProject_Settings_SessionIdFields_Item) FromPatchProjectSettingsSessionIdFields1(v PatchProjectSettingsSessionIdFields1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsSessionIdFields1 performs a merge with any union data inside the PatchProject_Settings_SessionIdFields_Item, using the provided PatchProjectSettingsSessionIdFields1
+func (t *PatchProject_Settings_SessionIdFields_Item) MergePatchProjectSettingsSessionIdFields1(v PatchProjectSettingsSessionIdFields1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProject_Settings_SessionIdFields_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProject_Settings_SessionIdFields_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsPatchProjectSettingsSpanFieldOrderLayout0 returns the union data inside the PatchProject_Settings_SpanFieldOrder_Layout as a PatchProjectSettingsSpanFieldOrderLayout0
 func (t PatchProject_Settings_SpanFieldOrder_Layout) AsPatchProjectSettingsSpanFieldOrderLayout0() (PatchProjectSettingsSpanFieldOrderLayout0, error) {
 	var body PatchProjectSettingsSpanFieldOrderLayout0
@@ -18509,6 +20045,130 @@ func (t PatchProject_Settings_SpanFieldOrder_Layout) MarshalJSON() ([]byte, erro
 }
 
 func (t *PatchProject_Settings_SpanFieldOrder_Layout) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPatchProjectSettingsUserIdFields0 returns the union data inside the PatchProject_Settings_UserIdFields_Item as a PatchProjectSettingsUserIdFields0
+func (t PatchProject_Settings_UserIdFields_Item) AsPatchProjectSettingsUserIdFields0() (PatchProjectSettingsUserIdFields0, error) {
+	var body PatchProjectSettingsUserIdFields0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsUserIdFields0 overwrites any union data inside the PatchProject_Settings_UserIdFields_Item as the provided PatchProjectSettingsUserIdFields0
+func (t *PatchProject_Settings_UserIdFields_Item) FromPatchProjectSettingsUserIdFields0(v PatchProjectSettingsUserIdFields0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsUserIdFields0 performs a merge with any union data inside the PatchProject_Settings_UserIdFields_Item, using the provided PatchProjectSettingsUserIdFields0
+func (t *PatchProject_Settings_UserIdFields_Item) MergePatchProjectSettingsUserIdFields0(v PatchProjectSettingsUserIdFields0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectSettingsUserIdFields1 returns the union data inside the PatchProject_Settings_UserIdFields_Item as a PatchProjectSettingsUserIdFields1
+func (t PatchProject_Settings_UserIdFields_Item) AsPatchProjectSettingsUserIdFields1() (PatchProjectSettingsUserIdFields1, error) {
+	var body PatchProjectSettingsUserIdFields1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectSettingsUserIdFields1 overwrites any union data inside the PatchProject_Settings_UserIdFields_Item as the provided PatchProjectSettingsUserIdFields1
+func (t *PatchProject_Settings_UserIdFields_Item) FromPatchProjectSettingsUserIdFields1(v PatchProjectSettingsUserIdFields1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectSettingsUserIdFields1 performs a merge with any union data inside the PatchProject_Settings_UserIdFields_Item, using the provided PatchProjectSettingsUserIdFields1
+func (t *PatchProject_Settings_UserIdFields_Item) MergePatchProjectSettingsUserIdFields1(v PatchProjectSettingsUserIdFields1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProject_Settings_UserIdFields_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProject_Settings_UserIdFields_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPatchProjectAutomationConfig0Action0Headers0 returns the union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item as a PatchProjectAutomationConfig0Action0Headers0
+func (t PatchProjectAutomation_Config_0_Action_0_Headers_Item) AsPatchProjectAutomationConfig0Action0Headers0() (PatchProjectAutomationConfig0Action0Headers0, error) {
+	var body PatchProjectAutomationConfig0Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectAutomationConfig0Action0Headers0 overwrites any union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item as the provided PatchProjectAutomationConfig0Action0Headers0
+func (t *PatchProjectAutomation_Config_0_Action_0_Headers_Item) FromPatchProjectAutomationConfig0Action0Headers0(v PatchProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectAutomationConfig0Action0Headers0 performs a merge with any union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item, using the provided PatchProjectAutomationConfig0Action0Headers0
+func (t *PatchProjectAutomation_Config_0_Action_0_Headers_Item) MergePatchProjectAutomationConfig0Action0Headers0(v PatchProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectAutomationConfig0Action0Headers1 returns the union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item as a PatchProjectAutomationConfig0Action0Headers1
+func (t PatchProjectAutomation_Config_0_Action_0_Headers_Item) AsPatchProjectAutomationConfig0Action0Headers1() (PatchProjectAutomationConfig0Action0Headers1, error) {
+	var body PatchProjectAutomationConfig0Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectAutomationConfig0Action0Headers1 overwrites any union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item as the provided PatchProjectAutomationConfig0Action0Headers1
+func (t *PatchProjectAutomation_Config_0_Action_0_Headers_Item) FromPatchProjectAutomationConfig0Action0Headers1(v PatchProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectAutomationConfig0Action0Headers1 performs a merge with any union data inside the PatchProjectAutomation_Config_0_Action_0_Headers_Item, using the provided PatchProjectAutomationConfig0Action0Headers1
+func (t *PatchProjectAutomation_Config_0_Action_0_Headers_Item) MergePatchProjectAutomationConfig0Action0Headers1(v PatchProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProjectAutomation_Config_0_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProjectAutomation_Config_0_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -18835,6 +20495,68 @@ func (t PatchProjectAutomation_Config_1_Scope) MarshalJSON() ([]byte, error) {
 }
 
 func (t *PatchProjectAutomation_Config_1_Scope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsPatchProjectAutomationConfig4Action0Headers0 returns the union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item as a PatchProjectAutomationConfig4Action0Headers0
+func (t PatchProjectAutomation_Config_4_Action_0_Headers_Item) AsPatchProjectAutomationConfig4Action0Headers0() (PatchProjectAutomationConfig4Action0Headers0, error) {
+	var body PatchProjectAutomationConfig4Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectAutomationConfig4Action0Headers0 overwrites any union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item as the provided PatchProjectAutomationConfig4Action0Headers0
+func (t *PatchProjectAutomation_Config_4_Action_0_Headers_Item) FromPatchProjectAutomationConfig4Action0Headers0(v PatchProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectAutomationConfig4Action0Headers0 performs a merge with any union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item, using the provided PatchProjectAutomationConfig4Action0Headers0
+func (t *PatchProjectAutomation_Config_4_Action_0_Headers_Item) MergePatchProjectAutomationConfig4Action0Headers0(v PatchProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsPatchProjectAutomationConfig4Action0Headers1 returns the union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item as a PatchProjectAutomationConfig4Action0Headers1
+func (t PatchProjectAutomation_Config_4_Action_0_Headers_Item) AsPatchProjectAutomationConfig4Action0Headers1() (PatchProjectAutomationConfig4Action0Headers1, error) {
+	var body PatchProjectAutomationConfig4Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromPatchProjectAutomationConfig4Action0Headers1 overwrites any union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item as the provided PatchProjectAutomationConfig4Action0Headers1
+func (t *PatchProjectAutomation_Config_4_Action_0_Headers_Item) FromPatchProjectAutomationConfig4Action0Headers1(v PatchProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergePatchProjectAutomationConfig4Action0Headers1 performs a merge with any union data inside the PatchProjectAutomation_Config_4_Action_0_Headers_Item, using the provided PatchProjectAutomationConfig4Action0Headers1
+func (t *PatchProjectAutomation_Config_4_Action_0_Headers_Item) MergePatchProjectAutomationConfig4Action0Headers1(v PatchProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t PatchProjectAutomation_Config_4_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *PatchProjectAutomation_Config_4_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }
@@ -20587,6 +22309,68 @@ func (t *SavedFunctionId) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsSavedPreprocessorId0 returns the union data inside the SavedPreprocessorId as a SavedPreprocessorId0
+func (t SavedPreprocessorId) AsSavedPreprocessorId0() (SavedPreprocessorId0, error) {
+	var body SavedPreprocessorId0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSavedPreprocessorId0 overwrites any union data inside the SavedPreprocessorId as the provided SavedPreprocessorId0
+func (t *SavedPreprocessorId) FromSavedPreprocessorId0(v SavedPreprocessorId0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSavedPreprocessorId0 performs a merge with any union data inside the SavedPreprocessorId, using the provided SavedPreprocessorId0
+func (t *SavedPreprocessorId) MergeSavedPreprocessorId0(v SavedPreprocessorId0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsSavedPreprocessorId1 returns the union data inside the SavedPreprocessorId as a SavedPreprocessorId1
+func (t SavedPreprocessorId) AsSavedPreprocessorId1() (SavedPreprocessorId1, error) {
+	var body SavedPreprocessorId1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromSavedPreprocessorId1 overwrites any union data inside the SavedPreprocessorId as the provided SavedPreprocessorId1
+func (t *SavedPreprocessorId) FromSavedPreprocessorId1(v SavedPreprocessorId1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeSavedPreprocessorId1 performs a merge with any union data inside the SavedPreprocessorId, using the provided SavedPreprocessorId1
+func (t *SavedPreprocessorId) MergeSavedPreprocessorId1(v SavedPreprocessorId1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t SavedPreprocessorId) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *SavedPreprocessorId) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsTopicAutomationConfigBackfillTimeRange0 returns the union data inside the TopicAutomationConfig_BackfillTimeRange as a TopicAutomationConfigBackfillTimeRange0
 func (t TopicAutomationConfig_BackfillTimeRange) AsTopicAutomationConfigBackfillTimeRange0() (TopicAutomationConfigBackfillTimeRange0, error) {
 	var body TopicAutomationConfigBackfillTimeRange0
@@ -21353,6 +23137,71 @@ func (t *UserGivenName) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsQuickFilterRef returns the union data inside the ViewControl as a QuickFilterRef
+func (t ViewControl) AsQuickFilterRef() (QuickFilterRef, error) {
+	var body QuickFilterRef
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromQuickFilterRef overwrites any union data inside the ViewControl as the provided QuickFilterRef
+func (t *ViewControl) FromQuickFilterRef(v QuickFilterRef) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"quick_filter"}`))
+	t.union = b
+	return err
+}
+
+// MergeQuickFilterRef performs a merge with any union data inside the ViewControl, using the provided QuickFilterRef
+func (t *ViewControl) MergeQuickFilterRef(v QuickFilterRef) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+	b, err = runtime.JSONMerge(b, []byte(`{"type":"quick_filter"}`))
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ViewControl) Discriminator() (string, error) {
+	var discriminator struct {
+		Discriminator string `json:"type"`
+	}
+	err := json.Unmarshal(t.union, &discriminator)
+	return discriminator.Discriminator, err
+}
+
+func (t ViewControl) ValueByDiscriminator() (interface{}, error) {
+	discriminator, err := t.Discriminator()
+	if err != nil {
+		return nil, err
+	}
+	switch discriminator {
+	case "quick_filter":
+		return t.AsQuickFilterRef()
+	default:
+		return nil, errors.New("unknown discriminator value: " + discriminator)
+	}
+}
+
+func (t ViewControl) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ViewControl) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsViewOptions0 returns the union data inside the ViewOptions as a ViewOptions0
 func (t ViewOptions) AsViewOptions0() (ViewOptions0, error) {
 	var body ViewOptions0
@@ -21415,6 +23264,68 @@ func (t *ViewOptions) UnmarshalJSON(b []byte) error {
 	return err
 }
 
+// AsViewOptions0OptionsTargetInterval0 returns the union data inside the ViewOptions_0_Options_TargetInterval as a ViewOptions0OptionsTargetInterval0
+func (t ViewOptions_0_Options_TargetInterval) AsViewOptions0OptionsTargetInterval0() (ViewOptions0OptionsTargetInterval0, error) {
+	var body ViewOptions0OptionsTargetInterval0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromViewOptions0OptionsTargetInterval0 overwrites any union data inside the ViewOptions_0_Options_TargetInterval as the provided ViewOptions0OptionsTargetInterval0
+func (t *ViewOptions_0_Options_TargetInterval) FromViewOptions0OptionsTargetInterval0(v ViewOptions0OptionsTargetInterval0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeViewOptions0OptionsTargetInterval0 performs a merge with any union data inside the ViewOptions_0_Options_TargetInterval, using the provided ViewOptions0OptionsTargetInterval0
+func (t *ViewOptions_0_Options_TargetInterval) MergeViewOptions0OptionsTargetInterval0(v ViewOptions0OptionsTargetInterval0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsViewOptions0OptionsTargetInterval1 returns the union data inside the ViewOptions_0_Options_TargetInterval as a ViewOptions0OptionsTargetInterval1
+func (t ViewOptions_0_Options_TargetInterval) AsViewOptions0OptionsTargetInterval1() (ViewOptions0OptionsTargetInterval1, error) {
+	var body ViewOptions0OptionsTargetInterval1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromViewOptions0OptionsTargetInterval1 overwrites any union data inside the ViewOptions_0_Options_TargetInterval as the provided ViewOptions0OptionsTargetInterval1
+func (t *ViewOptions_0_Options_TargetInterval) FromViewOptions0OptionsTargetInterval1(v ViewOptions0OptionsTargetInterval1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeViewOptions0OptionsTargetInterval1 performs a merge with any union data inside the ViewOptions_0_Options_TargetInterval, using the provided ViewOptions0OptionsTargetInterval1
+func (t *ViewOptions_0_Options_TargetInterval) MergeViewOptions0OptionsTargetInterval1(v ViewOptions0OptionsTargetInterval1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ViewOptions_0_Options_TargetInterval) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ViewOptions_0_Options_TargetInterval) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
 // AsViewOptions1TimeRangeFilter0 returns the union data inside the ViewOptions_1_TimeRangeFilter as a ViewOptions1TimeRangeFilter0
 func (t ViewOptions_1_TimeRangeFilter) AsViewOptions1TimeRangeFilter0() (ViewOptions1TimeRangeFilter0, error) {
 	var body ViewOptions1TimeRangeFilter0
@@ -21473,6 +23384,68 @@ func (t ViewOptions_1_TimeRangeFilter) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ViewOptions_1_TimeRangeFilter) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsWindowedAutomationConfigActions0Headers0 returns the union data inside the WindowedAutomationConfig_Actions_0_Headers_Item as a WindowedAutomationConfigActions0Headers0
+func (t WindowedAutomationConfig_Actions_0_Headers_Item) AsWindowedAutomationConfigActions0Headers0() (WindowedAutomationConfigActions0Headers0, error) {
+	var body WindowedAutomationConfigActions0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWindowedAutomationConfigActions0Headers0 overwrites any union data inside the WindowedAutomationConfig_Actions_0_Headers_Item as the provided WindowedAutomationConfigActions0Headers0
+func (t *WindowedAutomationConfig_Actions_0_Headers_Item) FromWindowedAutomationConfigActions0Headers0(v WindowedAutomationConfigActions0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWindowedAutomationConfigActions0Headers0 performs a merge with any union data inside the WindowedAutomationConfig_Actions_0_Headers_Item, using the provided WindowedAutomationConfigActions0Headers0
+func (t *WindowedAutomationConfig_Actions_0_Headers_Item) MergeWindowedAutomationConfigActions0Headers0(v WindowedAutomationConfigActions0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsWindowedAutomationConfigActions0Headers1 returns the union data inside the WindowedAutomationConfig_Actions_0_Headers_Item as a WindowedAutomationConfigActions0Headers1
+func (t WindowedAutomationConfig_Actions_0_Headers_Item) AsWindowedAutomationConfigActions0Headers1() (WindowedAutomationConfigActions0Headers1, error) {
+	var body WindowedAutomationConfigActions0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromWindowedAutomationConfigActions0Headers1 overwrites any union data inside the WindowedAutomationConfig_Actions_0_Headers_Item as the provided WindowedAutomationConfigActions0Headers1
+func (t *WindowedAutomationConfig_Actions_0_Headers_Item) FromWindowedAutomationConfigActions0Headers1(v WindowedAutomationConfigActions0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeWindowedAutomationConfigActions0Headers1 performs a merge with any union data inside the WindowedAutomationConfig_Actions_0_Headers_Item, using the provided WindowedAutomationConfigActions0Headers1
+func (t *WindowedAutomationConfig_Actions_0_Headers_Item) MergeWindowedAutomationConfigActions0Headers1(v WindowedAutomationConfigActions0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t WindowedAutomationConfig_Actions_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *WindowedAutomationConfig_Actions_0_Headers_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

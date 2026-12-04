@@ -410,8 +410,11 @@ type ProjectAutomationConfig0 struct {
 
 // ProjectAutomationConfig0Action0 defines model for ProjectAutomation.Config.0.Action.0.
 type ProjectAutomationConfig0Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]ProjectAutomation_Config_0_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type ProjectAutomationConfig0Action0Type `json:"type"`
@@ -420,15 +423,38 @@ type ProjectAutomationConfig0Action0 struct {
 	Url string `json:"url"`
 }
 
+// ProjectAutomationConfig0Action0Headers0 defines model for ProjectAutomation.Config.0.Action.0.Headers.0.
+type ProjectAutomationConfig0Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// ProjectAutomationConfig0Action0Headers1 defines model for ProjectAutomation.Config.0.Action.0.Headers.1.
+type ProjectAutomationConfig0Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// ProjectAutomation_Config_0_Action_0_Headers_Item defines model for ProjectAutomation.Config.0.Action.0.Headers.Item.
+type ProjectAutomation_Config_0_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // ProjectAutomationConfig0Action0Type The type of action to take
 type ProjectAutomationConfig0Action0Type string
 
 // ProjectAutomationConfig0Action1 defines model for ProjectAutomation.Config.0.Action.1.
 type ProjectAutomationConfig0Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -446,7 +472,7 @@ type ProjectAutomationConfig0Action1Type string
 
 // ProjectAutomationConfig0Action2 defines model for ProjectAutomation.Config.0.Action.2.
 type ProjectAutomationConfig0Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -640,8 +666,11 @@ type ProjectAutomationConfig4 struct {
 
 // ProjectAutomationConfig4Action0 defines model for ProjectAutomation.Config.4.Action.0.
 type ProjectAutomationConfig4Action0 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]ProjectAutomation_Config_4_Action_0_Headers_Item `json:"headers,omitempty"`
 
 	// Type The type of action to take
 	Type ProjectAutomationConfig4Action0Type `json:"type"`
@@ -650,15 +679,38 @@ type ProjectAutomationConfig4Action0 struct {
 	Url string `json:"url"`
 }
 
+// ProjectAutomationConfig4Action0Headers0 defines model for ProjectAutomation.Config.4.Action.0.Headers.0.
+type ProjectAutomationConfig4Action0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// ProjectAutomationConfig4Action0Headers1 defines model for ProjectAutomation.Config.4.Action.0.Headers.1.
+type ProjectAutomationConfig4Action0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// ProjectAutomation_Config_4_Action_0_Headers_Item defines model for ProjectAutomation.Config.4.Action.0.Headers.Item.
+type ProjectAutomation_Config_4_Action_0_Headers_Item struct {
+	union json.RawMessage
+}
+
 // ProjectAutomationConfig4Action0Type The type of action to take
 type ProjectAutomationConfig4Action0Type string
 
 // ProjectAutomationConfig4Action1 defines model for ProjectAutomation.Config.4.Action.1.
 type ProjectAutomationConfig4Action1 struct {
-	// Channel The Slack channel ID to post to
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
 	Channel string `json:"channel"`
 
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// MessageTemplate Custom message template for the alert
@@ -676,7 +728,7 @@ type ProjectAutomationConfig4Action1Type string
 
 // ProjectAutomationConfig4Action2 defines model for ProjectAutomation.Config.4.Action.2.
 type ProjectAutomationConfig4Action2 struct {
-	// FormattingPrompt Instructions for Loop to format content sent to this destination
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
 	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
 
 	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
@@ -704,6 +756,68 @@ type ProjectAutomationConfig4EventType string
 // ProjectAutomation_Config The configuration for the automation rule
 type ProjectAutomation_Config struct {
 	union json.RawMessage
+}
+
+// AsProjectAutomationConfig0Action0Headers0 returns the union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item as a ProjectAutomationConfig0Action0Headers0
+func (t ProjectAutomation_Config_0_Action_0_Headers_Item) AsProjectAutomationConfig0Action0Headers0() (ProjectAutomationConfig0Action0Headers0, error) {
+	var body ProjectAutomationConfig0Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectAutomationConfig0Action0Headers0 overwrites any union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item as the provided ProjectAutomationConfig0Action0Headers0
+func (t *ProjectAutomation_Config_0_Action_0_Headers_Item) FromProjectAutomationConfig0Action0Headers0(v ProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectAutomationConfig0Action0Headers0 performs a merge with any union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item, using the provided ProjectAutomationConfig0Action0Headers0
+func (t *ProjectAutomation_Config_0_Action_0_Headers_Item) MergeProjectAutomationConfig0Action0Headers0(v ProjectAutomationConfig0Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectAutomationConfig0Action0Headers1 returns the union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item as a ProjectAutomationConfig0Action0Headers1
+func (t ProjectAutomation_Config_0_Action_0_Headers_Item) AsProjectAutomationConfig0Action0Headers1() (ProjectAutomationConfig0Action0Headers1, error) {
+	var body ProjectAutomationConfig0Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectAutomationConfig0Action0Headers1 overwrites any union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item as the provided ProjectAutomationConfig0Action0Headers1
+func (t *ProjectAutomation_Config_0_Action_0_Headers_Item) FromProjectAutomationConfig0Action0Headers1(v ProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectAutomationConfig0Action0Headers1 performs a merge with any union data inside the ProjectAutomation_Config_0_Action_0_Headers_Item, using the provided ProjectAutomationConfig0Action0Headers1
+func (t *ProjectAutomation_Config_0_Action_0_Headers_Item) MergeProjectAutomationConfig0Action0Headers1(v ProjectAutomationConfig0Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProjectAutomation_Config_0_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProjectAutomation_Config_0_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsProjectAutomationConfig0Action0 returns the union data inside the ProjectAutomation_Config_0_Action as a ProjectAutomationConfig0Action0
@@ -1028,6 +1142,68 @@ func (t ProjectAutomation_Config_1_Scope) MarshalJSON() ([]byte, error) {
 }
 
 func (t *ProjectAutomation_Config_1_Scope) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsProjectAutomationConfig4Action0Headers0 returns the union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item as a ProjectAutomationConfig4Action0Headers0
+func (t ProjectAutomation_Config_4_Action_0_Headers_Item) AsProjectAutomationConfig4Action0Headers0() (ProjectAutomationConfig4Action0Headers0, error) {
+	var body ProjectAutomationConfig4Action0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectAutomationConfig4Action0Headers0 overwrites any union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item as the provided ProjectAutomationConfig4Action0Headers0
+func (t *ProjectAutomation_Config_4_Action_0_Headers_Item) FromProjectAutomationConfig4Action0Headers0(v ProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectAutomationConfig4Action0Headers0 performs a merge with any union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item, using the provided ProjectAutomationConfig4Action0Headers0
+func (t *ProjectAutomation_Config_4_Action_0_Headers_Item) MergeProjectAutomationConfig4Action0Headers0(v ProjectAutomationConfig4Action0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectAutomationConfig4Action0Headers1 returns the union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item as a ProjectAutomationConfig4Action0Headers1
+func (t ProjectAutomation_Config_4_Action_0_Headers_Item) AsProjectAutomationConfig4Action0Headers1() (ProjectAutomationConfig4Action0Headers1, error) {
+	var body ProjectAutomationConfig4Action0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectAutomationConfig4Action0Headers1 overwrites any union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item as the provided ProjectAutomationConfig4Action0Headers1
+func (t *ProjectAutomation_Config_4_Action_0_Headers_Item) FromProjectAutomationConfig4Action0Headers1(v ProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectAutomationConfig4Action0Headers1 performs a merge with any union data inside the ProjectAutomation_Config_4_Action_0_Headers_Item, using the provided ProjectAutomationConfig4Action0Headers1
+func (t *ProjectAutomation_Config_4_Action_0_Headers_Item) MergeProjectAutomationConfig4Action0Headers1(v ProjectAutomationConfig4Action0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProjectAutomation_Config_4_Action_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProjectAutomation_Config_4_Action_0_Headers_Item) UnmarshalJSON(b []byte) error {
 	err := t.union.UnmarshalJSON(b)
 	return err
 }

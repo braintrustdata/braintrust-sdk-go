@@ -131,7 +131,13 @@ type DatasetEvent struct {
 // DatasetEvent_Metadata A dictionary with additional data about the test example, model outputs, or just about anything else that's relevant, that you can use to help find and analyze examples later. For example, you could log the `prompt`, example's `id`, or anything else that would be useful to slice/dice later. The values in `metadata` can be any JSON-serializable type, but its keys must be strings
 type DatasetEvent_Metadata struct {
 	// Model The model used for this example
-	Model                nullable.Nullable[string] `json:"model,omitempty"`
+	Model nullable.Nullable[string] `json:"model,omitempty"`
+
+	// RequestedServiceTier The service tier requested for this LLM call
+	RequestedServiceTier nullable.Nullable[string] `json:"requested_service_tier,omitempty"`
+
+	// ServedServiceTier The service tier that served this LLM call
+	ServedServiceTier    nullable.Nullable[string] `json:"served_service_tier,omitempty"`
 	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
@@ -218,6 +224,22 @@ func (a *DatasetEvent_Metadata) UnmarshalJSON(b []byte) error {
 		delete(object, "model")
 	}
 
+	if raw, found := object["requested_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.RequestedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'requested_service_tier': %w", err)
+		}
+		delete(object, "requested_service_tier")
+	}
+
+	if raw, found := object["served_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.ServedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'served_service_tier': %w", err)
+		}
+		delete(object, "served_service_tier")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -241,6 +263,20 @@ func (a DatasetEvent_Metadata) MarshalJSON() ([]byte, error) {
 		object["model"], err = json.Marshal(a.Model)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'model': %w", err)
+		}
+	}
+
+	if a.RequestedServiceTier != nil {
+		object["requested_service_tier"], err = json.Marshal(a.RequestedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'requested_service_tier': %w", err)
+		}
+	}
+
+	if a.ServedServiceTier != nil {
+		object["served_service_tier"], err = json.Marshal(a.ServedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'served_service_tier': %w", err)
 		}
 	}
 

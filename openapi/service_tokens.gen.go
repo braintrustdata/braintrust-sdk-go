@@ -31,6 +31,9 @@ type CreateServiceTokenOutput struct {
 	// Key The raw service token. It will only be exposed this one time
 	Key string `json:"key"`
 
+	// LastUsedAt Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded.
+	LastUsedAt nullable.Nullable[time.Time] `json:"last_used_at,omitempty"`
+
 	// Name Name of the service token
 	Name string `json:"name"`
 
@@ -60,6 +63,9 @@ type ServiceToken struct {
 
 	// Id Unique identifier for the service token
 	Id openapi_types.UUID `json:"id"`
+
+	// LastUsedAt Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded.
+	LastUsedAt nullable.Nullable[time.Time] `json:"last_used_at,omitempty"`
 
 	// Name Name of the service token
 	Name string `json:"name"`
