@@ -8,10 +8,6 @@ github.com/RaveNoX/go-jsoncommentstrip v1.0.0/go.mod h1:78ihd09MekBnJnxpICcwzCMz
 github.com/apapsch/go-jsonmerge/v2 v2.0.0 h1:axGnT1gRIfimI7gJifB699GoE/oq+F2MU7Dml6nw9rQ=
 github.com/apapsch/go-jsonmerge/v2 v2.0.0/go.mod h1:lvDnEdqiQrp0O42VQGgmlKpxL1AP2+08jFMw88y4klk=
 github.com/bmatcuk/doublestar v1.1.1/go.mod h1:UD6OnuiIn0yFxxA2le/rnRU1G4RaI4UvFv1sNto9p6w=
-github.com/braintrustdata/braintrust-sdk-go/trace/contrib/adk v0.20.0 h1:IpIpoXjuXQ027xW70vr0wpKOftAwvxEUdDE4kE7ifoc=
-github.com/braintrustdata/braintrust-sdk-go/trace/contrib/adk v0.20.0/go.mod h1:wDQOdL23i0/eoVY+4ZuTmOAD40b9yz26pfYhSnw2luU=
-github.com/braintrustdata/braintrust-sdk-go/trace/contrib/genai v0.20.0 h1:YPPtlJ8jR+2SmZzUaLJ6vsj4npYuVhyY68xxgGNkUCo=
-github.com/braintrustdata/braintrust-sdk-go/trace/contrib/genai v0.20.0/go.mod h1:bDttM4Ws3+IqUAG4VBtvDFR0P3pwB3vS6mc38a8ODuA=
 github.com/cenkalti/backoff/v5 v5.0.3 h1:ZN+IMa753KfX5hd8vVaMixjnqRZ3y8CuJKRKj1xcsSM=
 github.com/cenkalti/backoff/v5 v5.0.3/go.mod h1:rkhZdG3JZukswDf7f0cwqPNk4K0sa+F97BxZthm/crw=
 github.com/cespare/xxhash/v2 v2.3.0 h1:UL815xU9SqsFlibzuggzjXhog7bL6oX9BbNZnL2UFvs=

@@ -5,8 +5,8 @@ go 1.26.0
 toolchain go1.27.3
 
 require (
-	github.com/braintrustdata/braintrust-sdk-go v0.20.0
-	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai v0.20.0
+	github.com/braintrustdata/braintrust-sdk-go v0.21.0
+	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai v0.21.0
 )
 
 require (

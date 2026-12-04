@@ -5,8 +5,8 @@ go 1.26.0
 toolchain go1.27.3
 
 require (
-	github.com/braintrustdata/braintrust-sdk-go v0.20.0
-	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai v0.20.0
+	github.com/braintrustdata/braintrust-sdk-go v0.21.0
+	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai v0.21.0
 	github.com/sashabaranov/go-openai v1.41.2
 	github.com/stretchr/testify v1.12.1
 	go.opentelemetry.io/otel/trace v1.47.0
