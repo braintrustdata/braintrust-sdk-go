@@ -5,6 +5,10 @@
 //
 //	bt eval --dev ./internal/eval-runner
 //
+// Scorers you add to the playground run alongside the scorers declared in
+// code: they are Braintrust functions, invoked for each case, and need no code
+// here.
+//
 // Run every eval from the command line:
 //
 //	bt eval ./internal/eval-runner

@@ -43,6 +43,15 @@ func (r *Runner) runEval(ctx context.Context) error {
 		return r.reportError(sink, 400, err)
 	}
 
+	for _, score := range req.Scores {
+		if err := score.validate(); err != nil {
+			return r.reportError(sink, 400, err)
+		}
+	}
+	if len(req.Scores) > 0 && r.env.NoSendLogs {
+		return r.reportError(sink, 400, fmt.Errorf("playground scorers cannot run with --no-send-logs"))
+	}
+
 	session, err := r.openSession(ctx)
 	if err != nil {
 		return r.reportError(sink, 401, err)
