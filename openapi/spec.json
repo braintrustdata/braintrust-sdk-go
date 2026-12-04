@@ -434,6 +434,10 @@
         ],
         "description": "Whether to summarize the data. If false (or omitted), only the metadata will be returned."
       },
+      "ExperimentMetadata": {
+        "type": "string",
+        "description": "Filter experiments by metadata. Pass a JSON-serialized object, such as `{\"model\":\"gpt-5\",\"config\":{\"temperature\":0}}`. Only experiments whose metadata matches all specified filter keys and values are returned. Nested object values filter on nested keys. Array values are not supported. The object must contain at least one key; an empty object (`{}`) matches no experiments."
+      },
       "Slug": {
         "type": "string",
         "description": "Retrieve prompt with a specific slug"
@@ -654,6 +658,16 @@
         "format": "uuid",
         "description": "The id of the object the environment variable is scoped for"
       },
+      "EnvVarSecretCategory": {
+        "type": "string",
+        "enum": [
+          "env_var",
+          "ai_provider",
+          "sandbox_provider",
+          "automation_integration"
+        ],
+        "description": "The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials"
+      },
       "FunctionTypeEnum": {
         "type": "string",
         "enum": [
@@ -856,6 +870,309 @@
             ],
             "description": "If true, automatically complete a review after every assigned reviewer fills all human review scores visible to them."
           },
+          "user_id_fields": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 2,
+              "maxItems": 32,
+              "description": "Path to the application's end-user identifier in metadata or span_attributes, for example [\"metadata\", \"customer_id\"]. This identifies an end user, not a session, request, organization, or the Braintrust user who created the project."
+            }
+          },
+          "pattern_alert_mention": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "workspace_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mention_user_id": {
+                "type": "string",
+                "pattern": "^[UW][A-Z0-9]+$",
+                "description": "Slack member ID of the user or agent to mention in a Pattern alert's thread to investigate the pattern."
+              },
+              "mention_handle": {
+                "type": "string",
+                "maxLength": 80,
+                "description": "Username shown for the selected user or agent. Mentions use mention_user_id."
+              },
+              "mention_prompt": {
+                "type": "string",
+                "maxLength": 2000,
+                "pattern": "\\{\\{pattern\\}\\}",
+                "description": "Message posted after the mention in a Pattern alert's thread. {{pattern}} is replaced with a link to the pattern. Defaults to \"Please investigate this pattern: {{pattern}}. Review the evidence, identify the root cause, and suggest a fix.\""
+              }
+            },
+            "required": [
+              "workspace_id",
+              "mention_user_id"
+            ],
+            "description": "Project-wide Slack user or agent and prompt for Pattern alert threads. Applies only to destinations in the selected workspace. Unset or null disables mentions."
+          },
+          "pattern_alert_destinations": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "webhook"
+                      ],
+                      "description": "The type of action to take"
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "The webhook URL to send the request to"
+                    },
+                    "headers": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256,
+                                "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 8192,
+                                "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                "description": "The HTTP header value"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256,
+                                "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                              },
+                              "secret_name": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "secret_name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "maxItems": 20,
+                      "description": "Custom HTTP headers to send with the webhook request"
+                    },
+                    "formatting_prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000,
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "url"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "slack"
+                      ],
+                      "description": "The type of action to take"
+                    },
+                    "workspace_id": {
+                      "type": "string",
+                      "description": "The Slack workspace ID to post to"
+                    },
+                    "channel": {
+                      "type": "string",
+                      "description": "The Slack channel ID or resolved Slack member ID for a direct message"
+                    },
+                    "message_template": {
+                      "type": "string",
+                      "description": "Custom message template for the alert"
+                    },
+                    "formatting_prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000,
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "workspace_id",
+                    "channel"
+                  ]
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "pagerduty"
+                      ],
+                      "description": "The type of action to take"
+                    },
+                    "routing_key_secret_name": {
+                      "type": "string",
+                      "format": "uuid",
+                      "description": "The data-plane secret containing the PagerDuty routing key"
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "critical",
+                        "error",
+                        "warning",
+                        "info"
+                      ]
+                    },
+                    "formatting_prompt": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 10000,
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "routing_key_secret_name",
+                    "severity"
+                  ]
+                }
+              ],
+              "description": "A delivery action available to an automation"
+            },
+            "maxItems": 20,
+            "description": "Project-wide Slack, webhook, and PagerDuty destinations for new and reactivated Pattern alerts. An empty array disables alerts."
+          },
+          "pattern_alert_min_severity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "high",
+              "medium",
+              "low",
+              null
+            ],
+            "description": "Lowest severity that sends Pattern alerts: `low`, `medium`, or `high`. New and reactivated Patterns below it don't send alerts, and raising an active Pattern's severity to it or above sends one. Patterns without a severity count as low. Informational Patterns follow `pattern_alert_informational` instead. Unset or null uses medium."
+          },
+          "pattern_alert_informational": {
+            "type": [
+              "boolean",
+              "null"
+            ],
+            "description": "Whether new and reactivated informational Patterns send alerts, independent of `pattern_alert_min_severity`. Unset or null sends alerts for informational Patterns."
+          },
+          "pattern_sources": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "mcp_server_id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "The project MCP server that reads this source."
+                },
+                "disabled": {
+                  "type": "boolean",
+                  "description": "Whether Patterns skips this source. Unset means enabled."
+                },
+                "instructions": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 4000,
+                  "description": "What the user wants Patterns to look for in this source, in their own words."
+                }
+              },
+              "required": [
+                "type",
+                "mcp_server_id"
+              ]
+            },
+            "description": "Sources outside Braintrust that Patterns reads alongside this project's logs, each through a project MCP server. Up to 10 sources can be enabled."
+          },
+          "pattern_excluded_categories": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "maxItems": 64,
+            "description": "Patterns rubric categories that are turned off for this project. Patterns doesn't look for or assign them."
+          },
+          "session_id_fields": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              },
+              "minItems": 2,
+              "maxItems": 32,
+              "description": "Path to the application's session or conversation identifier in metadata or span_attributes, for example [\"metadata\", \"conversation_id\"]. This links turns of one conversation across traces, rather than identifying a user, request, trace, organization, or service account."
+            }
+          },
           "default_preprocessor": {
             "$ref": "#/components/schemas/NullableSavedFunctionId"
           }
@@ -982,9 +1299,71 @@
                 "$ref": "#/components/schemas/ProjectSettings"
               },
               {
-                "description": "Project settings. Patch operations replace all settings, so make sure you include all settings you want to keep."
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "user_id_fields": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "BTQL identifier for the application's user ID field in metadata or span_attributes. Quote literal dotted attribute keys."
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "minItems": 2,
+                          "maxItems": 32,
+                          "description": "Path to the application's end-user identifier in metadata or span_attributes, for example [\"metadata\", \"customer_id\"]. This identifies an end user, not a session, request, organization, or the Braintrust user who created the project."
+                        }
+                      ]
+                    },
+                    "maxItems": 1
+                  },
+                  "session_id_fields": {
+                    "type": [
+                      "array",
+                      "null"
+                    ],
+                    "items": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "description": "BTQL identifier for the application's session ID field in metadata or span_attributes. Quote literal dotted attribute keys."
+                        },
+                        {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 256
+                          },
+                          "minItems": 2,
+                          "maxItems": 32,
+                          "description": "Path to the application's session or conversation identifier in metadata or span_attributes, for example [\"metadata\", \"conversation_id\"]. This links turns of one conversation across traces, rather than identifying a user, request, trace, organization, or service account."
+                        }
+                      ]
+                    },
+                    "maxItems": 1
+                  }
+                }
               }
-            ]
+            ],
+            "description": "Project settings. Patch operations replace all settings, so make sure you include all settings you want to keep."
+          },
+          "only_if_unset": {
+            "type": "boolean",
+            "description": "When provided, patch only settings.user_id_fields or settings.session_id_fields and preserve other settings. True initializes an unset field; false explicitly overrides or clears it. Initialization requires one field path."
           }
         }
       },
@@ -1165,6 +1544,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -1536,6 +1929,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -2090,6 +2497,21 @@
                 ],
                 "additionalProperties": {},
                 "description": "BTQL filter payload used to evaluate a subset of a linked dataset."
+              },
+              "remote_eval_parameters": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {},
+                "description": "Parameter values submitted by the UI for this remote-eval experiment."
+              },
+              "remote_eval_parameters_project_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
               }
             },
             "additionalProperties": {},
@@ -2210,6 +2632,21 @@
                 ],
                 "additionalProperties": {},
                 "description": "BTQL filter payload used to evaluate a subset of a linked dataset."
+              },
+              "remote_eval_parameters": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {},
+                "description": "Parameter values submitted by the UI for this remote-eval experiment."
+              },
+              "remote_eval_parameters_project_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
               }
             },
             "additionalProperties": {},
@@ -2323,6 +2760,21 @@
                 ],
                 "additionalProperties": {},
                 "description": "BTQL filter payload used to evaluate a subset of a linked dataset."
+              },
+              "remote_eval_parameters": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": {},
+                "description": "Parameter values submitted by the UI for this remote-eval experiment."
+              },
+              "remote_eval_parameters_project_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
               }
             },
             "additionalProperties": {},
@@ -2412,6 +2864,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -2723,6 +3189,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -3359,6 +3839,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -3559,6 +4053,20 @@
                   "null"
                 ],
                 "description": "The model used for this example"
+              },
+              "requested_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier requested for this LLM call"
+              },
+              "served_service_tier": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "The service tier that served this LLM call"
               }
             },
             "additionalProperties": {},
@@ -4782,6 +5290,12 @@
               "use_cache": {
                 "type": "boolean"
               },
+              "reasoning_mode": {
+                "type": "string",
+                "enum": [
+                  "between_tools"
+                ]
+              },
               "reasoning_enabled": {
                 "type": "boolean"
               },
@@ -4927,6 +5441,9 @@
                   "medium",
                   "high"
                 ]
+              },
+              "service_tier": {
+                "type": "string"
               }
             },
             "additionalProperties": {},
@@ -4937,6 +5454,12 @@
             "properties": {
               "use_cache": {
                 "type": "boolean"
+              },
+              "reasoning_mode": {
+                "type": "string",
+                "enum": [
+                  "between_tools"
+                ]
               },
               "reasoning_enabled": {
                 "type": "boolean"
@@ -4980,6 +5503,12 @@
               "use_cache": {
                 "type": "boolean"
               },
+              "reasoning_mode": {
+                "type": "string",
+                "enum": [
+                  "between_tools"
+                ]
+              },
               "reasoning_enabled": {
                 "type": "boolean"
               },
@@ -5008,6 +5537,12 @@
               "use_cache": {
                 "type": "boolean"
               },
+              "reasoning_mode": {
+                "type": "string",
+                "enum": [
+                  "between_tools"
+                ]
+              },
               "reasoning_enabled": {
                 "type": "boolean"
               },
@@ -5029,6 +5564,12 @@
             "properties": {
               "use_cache": {
                 "type": "boolean"
+              },
+              "reasoning_mode": {
+                "type": "string",
+                "enum": [
+                  "between_tools"
+                ]
               },
               "reasoning_enabled": {
                 "type": "boolean"
@@ -6518,6 +7059,61 @@
         ],
         "description": "The object type that the retention policy applies to"
       },
+      "SavedPreprocessorId": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "function"
+                ]
+              },
+              "id": {
+                "type": "string"
+              },
+              "version": {
+                "type": "string",
+                "description": "The version of the function"
+              }
+            },
+            "required": [
+              "type",
+              "id"
+            ],
+            "title": "function"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "global"
+                ]
+              },
+              "name": {
+                "type": "string"
+              },
+              "function_type": {
+                "type": "string",
+                "enum": [
+                  "preprocessor"
+                ],
+                "default": "preprocessor",
+                "description": "The type of global function. Defaults to 'preprocessor'."
+              }
+            },
+            "required": [
+              "type",
+              "name"
+            ],
+            "title": "preprocessor_global"
+          }
+        ],
+        "description": "Saved preprocessor that renders traces for the project's pattern questions. The project default when unset."
+      },
       "WindowedAutomationConfig": {
         "type": "object",
         "properties": {
@@ -6536,6 +7132,8 @@
             "enum": [
               "patterns",
               "dashboard",
+              "digest",
+              "pattern_alerts",
               null
             ],
             "description": "The product surface that created and manages the automation"
@@ -6758,6 +7356,21 @@
                 "maxLength": 10000,
                 "description": "Instructions for the Loop agent"
               },
+              "digest": {
+                "type": "object",
+                "properties": {
+                  "writing_style": {
+                    "type": "string",
+                    "enum": [
+                      "compact",
+                      "detailed"
+                    ]
+                  }
+                },
+                "required": [
+                  "writing_style"
+                ]
+              },
               "include_trigger_input": {
                 "type": "boolean",
                 "default": false,
@@ -6837,6 +7450,29 @@
             ],
             "description": "Optional Loop agent to run for each triggered window"
           },
+          "patterns": {
+            "type": "object",
+            "properties": {
+              "preprocessor": {
+                "$ref": "#/components/schemas/SavedPreprocessorId"
+              },
+              "classification": {
+                "type": "object",
+                "properties": {
+                  "daily_target_usd": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "Dollars a day to aim for when answering pattern questions on new traces. Sets the sampling rate; not a hard cap"
+                  }
+                },
+                "required": [
+                  "daily_target_usd"
+                ],
+                "description": "Answer pattern questions on new traces as they are logged. Off when unset."
+              }
+            },
+            "description": "Settings of the Patterns automation"
+          },
           "actions": {
             "type": "array",
             "items": {
@@ -6855,11 +7491,65 @@
                       "type": "string",
                       "description": "The webhook URL to send the request to"
                     },
+                    "headers": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256,
+                                "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                              },
+                              "value": {
+                                "type": "string",
+                                "maxLength": 8192,
+                                "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                "description": "The HTTP header value"
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "value"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 256,
+                                "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                              },
+                              "secret_name": {
+                                "type": "string",
+                                "format": "uuid",
+                                "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                              }
+                            },
+                            "required": [
+                              "name",
+                              "secret_name"
+                            ],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "maxItems": 20,
+                      "description": "Custom HTTP headers to send with the webhook request"
+                    },
                     "formatting_prompt": {
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 10000,
-                      "description": "Instructions for Loop to format content sent to this destination"
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                     }
                   },
                   "required": [
@@ -6883,7 +7573,7 @@
                     },
                     "channel": {
                       "type": "string",
-                      "description": "The Slack channel ID to post to"
+                      "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                     },
                     "message_template": {
                       "type": "string",
@@ -6893,7 +7583,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 10000,
-                      "description": "Instructions for Loop to format content sent to this destination"
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                     }
                   },
                   "required": [
@@ -6930,7 +7620,7 @@
                       "type": "string",
                       "minLength": 1,
                       "maxLength": 10000,
-                      "description": "Instructions for Loop to format content sent to this destination"
+                      "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                     }
                   },
                   "required": [
@@ -7299,7 +7989,7 @@
               },
               "channel": {
                 "type": "string",
-                "description": "The Slack channel ID to post to"
+                "description": "The Slack channel ID or resolved Slack member ID for a direct message"
               },
               "message_template": {
                 "type": "string",
@@ -7309,7 +7999,7 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 10000,
-                "description": "Instructions for Loop to format content sent to this destination"
+                "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
               }
             },
             "required": [
@@ -7415,11 +8105,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7443,7 +8187,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -7453,7 +8197,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7490,7 +8234,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7802,11 +8546,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7830,7 +8628,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -7840,7 +8638,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7877,7 +8675,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -7990,11 +8788,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8018,7 +8870,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -8028,7 +8880,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8065,7 +8917,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8377,11 +9229,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8405,7 +9311,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -8415,7 +9321,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8452,7 +9358,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8547,11 +9453,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8575,7 +9535,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -8585,7 +9545,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8622,7 +9582,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8934,11 +9894,65 @@
                             "type": "string",
                             "description": "The webhook URL to send the request to"
                           },
+                          "headers": {
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "maxLength": 8192,
+                                      "pattern": "^[\\t\\x20-\\x7e\\x80-\\xff]*$",
+                                      "description": "The HTTP header value"
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                {
+                                  "type": "object",
+                                  "properties": {
+                                    "name": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 256,
+                                      "pattern": "^[!#$%&'*+.^_`|~0-9A-Za-z-]+$",
+                                      "description": "The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used."
+                                    },
+                                    "secret_name": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "description": "The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for."
+                                    }
+                                  },
+                                  "required": [
+                                    "name",
+                                    "secret_name"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              ]
+                            },
+                            "maxItems": 20,
+                            "description": "Custom HTTP headers to send with the webhook request"
+                          },
                           "formatting_prompt": {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -8962,7 +9976,7 @@
                           },
                           "channel": {
                             "type": "string",
-                            "description": "The Slack channel ID to post to"
+                            "description": "The Slack channel ID or resolved Slack member ID for a direct message"
                           },
                           "message_template": {
                             "type": "string",
@@ -8972,7 +9986,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -9009,7 +10023,7 @@
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 10000,
-                            "description": "Instructions for Loop to format content sent to this destination"
+                            "description": "Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop."
                           }
                         },
                         "required": [
@@ -11052,6 +12066,22 @@
                           },
                           "version": {
                             "type": "string"
+                          },
+                          "sdk_major_version": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  3
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  4
+                                ]
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -11228,7 +12258,7 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "simulation"
+                  "conversation"
                 ]
               },
               "config": {
@@ -11451,7 +12481,7 @@
             ],
             "additionalProperties": false,
             "description": "A task function that runs a conversation between an agent and a simulated user.",
-            "title": "simulation"
+            "title": "conversation"
           }
         ]
       },
@@ -11747,6 +12777,22 @@
                           },
                           "version": {
                             "type": "string"
+                          },
+                          "sdk_major_version": {
+                            "anyOf": [
+                              {
+                                "type": "number",
+                                "enum": [
+                                  3
+                                ]
+                              },
+                              {
+                                "type": "number",
+                                "enum": [
+                                  4
+                                ]
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -11923,7 +12969,7 @@
               "type": {
                 "type": "string",
                 "enum": [
-                  "simulation"
+                  "conversation"
                 ]
               },
               "config": {
@@ -12146,7 +13192,7 @@
             ],
             "additionalProperties": false,
             "description": "A task function that runs a conversation between an agent and a simulated user.",
-            "title": "simulation"
+            "title": "conversation"
           },
           {
             "type": "null"
@@ -12278,6 +13324,10 @@
           "input": {
             "description": "Argument to the function, which can be any JSON serializable value"
           },
+          "input_is_row": {
+            "type": "boolean",
+            "description": "Whether classifier input is a scorer row with input, output, expected, and metadata fields, rather than an arbitrary JSON value."
+          },
           "expected": {
             "description": "The expected output of the function"
           },
@@ -12397,6 +13447,38 @@
           }
         }
       },
+      "QuickFilterRef": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "quick_filter"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "type",
+          "id"
+        ]
+      },
+      "ViewControl": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/QuickFilterRef"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "type",
+          "mapping": {
+            "quick_filter": "#/components/schemas/QuickFilterRef"
+          }
+        }
+      },
       "ViewData": {
         "type": [
           "object",
@@ -12406,7 +13488,16 @@
           "search": {
             "$ref": "#/components/schemas/ViewDataSearch"
           },
-          "custom_charts": {}
+          "custom_charts": {},
+          "controls": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/ViewControl"
+            }
+          }
         },
         "description": "The view definition"
       },
@@ -12458,6 +13549,25 @@
                     "type": [
                       "string",
                       "null"
+                    ]
+                  },
+                  "targetInterval": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "day",
+                          "week"
+                        ]
+                      },
+                      {
+                        "type": "integer",
+                        "exclusiveMinimum": 0,
+                        "maximum": 604800
+                      },
+                      {
+                        "type": "null"
+                      }
                     ]
                   },
                   "tzUTC": {
@@ -12763,6 +13873,7 @@
                 "enum": [
                   "traces",
                   "spans",
+                  "sessions",
                   "logs",
                   "topics",
                   null
@@ -13495,6 +14606,14 @@
             "format": "uuid",
             "description": "Unique identifier for the organization"
           },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded."
+          },
           "expires_at": {
             "type": [
               "string",
@@ -13563,6 +14682,14 @@
             ],
             "format": "uuid",
             "description": "Unique identifier for the organization"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded."
           },
           "expires_at": {
             "type": [
@@ -13637,6 +14764,14 @@
             ],
             "format": "uuid",
             "description": "Unique identifier for the organization"
+          },
+          "last_used_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Approximate time this credential was last used to authenticate. Updates are limited to once every 10 minutes and may be delayed by authorization caches. If null, no usage has been recorded."
           },
           "expires_at": {
             "type": [
@@ -14853,6 +15988,22 @@
                   },
                   "version": {
                     "type": "string"
+                  },
+                  "sdk_major_version": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "enum": [
+                          3
+                        ]
+                      },
+                      {
+                        "type": "number",
+                        "enum": [
+                          4
+                        ]
+                      }
+                    ]
                   }
                 },
                 "required": [
@@ -15841,6 +16992,15 @@
         "name": "summarize_data",
         "in": "query"
       },
+      "ExperimentMetadata": {
+        "schema": {
+          "$ref": "#/components/schemas/ExperimentMetadata"
+        },
+        "required": false,
+        "description": "Filter experiments by metadata. Pass a JSON-serialized object, such as `{\"model\":\"gpt-5\",\"config\":{\"temperature\":0}}`. Only experiments whose metadata matches all specified filter keys and values are returned. Nested object values filter on nested keys. Array values are not supported. The object must contain at least one key; an empty object (`{}`) matches no experiments.",
+        "name": "metadata",
+        "in": "query"
+      },
       "Slug": {
         "schema": {
           "$ref": "#/components/schemas/Slug"
@@ -16009,7 +17169,7 @@
         "schema": {
           "$ref": "#/components/schemas/EnvVarObjectType"
         },
-        "required": false,
+        "required": true,
         "description": "The type of the object the environment variable is scoped for",
         "name": "object_type",
         "in": "query"
@@ -16018,9 +17178,18 @@
         "schema": {
           "$ref": "#/components/schemas/EnvVarObjectId"
         },
-        "required": false,
+        "required": true,
         "description": "The id of the object the environment variable is scoped for",
         "name": "object_id",
+        "in": "query"
+      },
+      "EnvVarSecretCategory": {
+        "schema": {
+          "$ref": "#/components/schemas/EnvVarSecretCategory"
+        },
+        "required": false,
+        "description": "The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials",
+        "name": "secret_category",
         "in": "query"
       }
     }
@@ -17197,6 +18366,9 @@
           },
           {
             "$ref": "#/components/parameters/ProjectIdQuery"
+          },
+          {
+            "$ref": "#/components/parameters/ExperimentMetadata"
           },
           {
             "$ref": "#/components/parameters/OrgName"
@@ -29986,10 +31158,7 @@
                     "description": "The name of the environment variable"
                   },
                   "value": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "description": "The value of the environment variable. Will be encrypted at rest."
                   },
                   "metadata": {
@@ -30006,12 +31175,24 @@
                       "null"
                     ],
                     "description": "Optional classification for the secret (for example, the AI provider name)"
+                  },
+                  "secret_category": {
+                    "type": "string",
+                    "enum": [
+                      "env_var",
+                      "ai_provider",
+                      "sandbox_provider",
+                      "automation_integration"
+                    ],
+                    "default": "env_var",
+                    "description": "The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials"
                   }
                 },
                 "required": [
                   "object_type",
                   "object_id",
-                  "name"
+                  "name",
+                  "value"
                 ]
               }
             }
@@ -30143,10 +31324,7 @@
                     "description": "The name of the environment variable"
                   },
                   "value": {
-                    "type": [
-                      "string",
-                      "null"
-                    ],
+                    "type": "string",
                     "description": "The value of the environment variable. Will be encrypted at rest."
                   },
                   "metadata": {
@@ -30163,12 +31341,24 @@
                       "null"
                     ],
                     "description": "Optional classification for the secret (for example, the AI provider name)"
+                  },
+                  "secret_category": {
+                    "type": "string",
+                    "enum": [
+                      "env_var",
+                      "ai_provider",
+                      "sandbox_provider",
+                      "automation_integration"
+                    ],
+                    "default": "env_var",
+                    "description": "The category of the secret: env_var for regular environment variables, ai_provider for AI provider API keys, sandbox_provider for sandbox provider credentials, automation_integration for automation delivery credentials"
                   }
                 },
                 "required": [
                   "object_type",
                   "object_id",
-                  "name"
+                  "name",
+                  "value"
                 ]
               }
             }
@@ -30287,6 +31477,9 @@
           },
           {
             "$ref": "#/components/parameters/EnvVarObjectId"
+          },
+          {
+            "$ref": "#/components/parameters/EnvVarSecretCategory"
           }
         ],
         "responses": {

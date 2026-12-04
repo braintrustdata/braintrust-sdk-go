@@ -57,6 +57,12 @@ func normalizeSpec(input []byte) ([]byte, error) {
 	schemas["ProjectScoreTypeFilter"] = filter
 	parameter["schema"] = map[string]any{"$ref": "#/components/schemas/ProjectScoreTypeFilter"}
 	parameter["x-go-name"] = "ProjectScoreTypeParameter"
+	if category := schemaObject(schemas["EnvVarSecretCategory"]); category != nil {
+		category["x-go-name"] = "EnvVarSecretCategoryFilter"
+	}
+	if category := schemaObject(parameters["EnvVarSecretCategory"]); category != nil {
+		category["x-go-name"] = "EnvVarSecretCategoryParameter"
+	}
 
 	// Public API IDs and cursors are opaque strings. Preserve their spelling and
 	// leave validation to the server instead of parsing/canonicalizing UUIDs.

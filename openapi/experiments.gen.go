@@ -77,8 +77,12 @@ type Experiment struct {
 // Experiment_InternalMetadata Braintrust-controlled metadata about the experiment.
 type Experiment_InternalMetadata struct {
 	// DatasetFilter BTQL filter payload used to evaluate a subset of a linked dataset.
-	DatasetFilter        nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
-	AdditionalProperties map[string]interface{}                    `json:"-"`
+	DatasetFilter nullable.Nullable[map[string]interface{}] `json:"dataset_filter,omitempty"`
+
+	// RemoteEvalParameters Parameter values submitted by the UI for this remote-eval experiment.
+	RemoteEvalParameters          nullable.Nullable[map[string]interface{}] `json:"remote_eval_parameters,omitempty"`
+	RemoteEvalParametersProjectId nullable.Nullable[openapi_types.UUID]     `json:"remote_eval_parameters_project_id,omitempty"`
+	AdditionalProperties          map[string]interface{}                    `json:"-"`
 }
 
 // ExperimentEvent defines model for ExperimentEvent.
@@ -190,7 +194,13 @@ type ExperimentEvent_Context struct {
 // ExperimentEvent_Metadata A dictionary with additional data about the test example, model outputs, or just about anything else that's relevant, that you can use to help find and analyze examples later. For example, you could log the `prompt`, example's `id`, or anything else that would be useful to slice/dice later. The values in `metadata` can be any JSON-serializable type, but its keys must be strings
 type ExperimentEvent_Metadata struct {
 	// Model The model used for this example
-	Model                nullable.Nullable[string] `json:"model,omitempty"`
+	Model nullable.Nullable[string] `json:"model,omitempty"`
+
+	// RequestedServiceTier The service tier requested for this LLM call
+	RequestedServiceTier nullable.Nullable[string] `json:"requested_service_tier,omitempty"`
+
+	// ServedServiceTier The service tier that served this LLM call
+	ServedServiceTier    nullable.Nullable[string] `json:"served_service_tier,omitempty"`
 	AdditionalProperties map[string]interface{}    `json:"-"`
 }
 
@@ -329,6 +339,22 @@ func (a *Experiment_InternalMetadata) UnmarshalJSON(b []byte) error {
 		delete(object, "dataset_filter")
 	}
 
+	if raw, found := object["remote_eval_parameters"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParameters)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters': %w", err)
+		}
+		delete(object, "remote_eval_parameters")
+	}
+
+	if raw, found := object["remote_eval_parameters_project_id"]; found {
+		err = json.Unmarshal(raw, &a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return fmt.Errorf("error reading 'remote_eval_parameters_project_id': %w", err)
+		}
+		delete(object, "remote_eval_parameters_project_id")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -352,6 +378,20 @@ func (a Experiment_InternalMetadata) MarshalJSON() ([]byte, error) {
 		object["dataset_filter"], err = json.Marshal(a.DatasetFilter)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'dataset_filter': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParameters != nil {
+		object["remote_eval_parameters"], err = json.Marshal(a.RemoteEvalParameters)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters': %w", err)
+		}
+	}
+
+	if a.RemoteEvalParametersProjectId != nil {
+		object["remote_eval_parameters_project_id"], err = json.Marshal(a.RemoteEvalParametersProjectId)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'remote_eval_parameters_project_id': %w", err)
 		}
 	}
 
@@ -495,6 +535,22 @@ func (a *ExperimentEvent_Metadata) UnmarshalJSON(b []byte) error {
 		delete(object, "model")
 	}
 
+	if raw, found := object["requested_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.RequestedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'requested_service_tier': %w", err)
+		}
+		delete(object, "requested_service_tier")
+	}
+
+	if raw, found := object["served_service_tier"]; found {
+		err = json.Unmarshal(raw, &a.ServedServiceTier)
+		if err != nil {
+			return fmt.Errorf("error reading 'served_service_tier': %w", err)
+		}
+		delete(object, "served_service_tier")
+	}
+
 	if len(object) != 0 {
 		a.AdditionalProperties = make(map[string]interface{})
 		for fieldName, fieldBuf := range object {
@@ -518,6 +574,20 @@ func (a ExperimentEvent_Metadata) MarshalJSON() ([]byte, error) {
 		object["model"], err = json.Marshal(a.Model)
 		if err != nil {
 			return nil, fmt.Errorf("error marshaling 'model': %w", err)
+		}
+	}
+
+	if a.RequestedServiceTier != nil {
+		object["requested_service_tier"], err = json.Marshal(a.RequestedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'requested_service_tier': %w", err)
+		}
+	}
+
+	if a.ServedServiceTier != nil {
+		object["served_service_tier"], err = json.Marshal(a.ServedServiceTier)
+		if err != nil {
+			return nil, fmt.Errorf("error marshaling 'served_service_tier': %w", err)
 		}
 	}
 
@@ -1075,6 +1145,18 @@ func NewGetExperimentRequest(server string, params *GetExperimentParams) (*http.
 		if params.ProjectId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "project_id", *params.ProjectId, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: "uuid"}); err != nil {
+				return nil, err
+			} else {
+				for _, qp := range strings.Split(queryFrag, "&") {
+					rawQueryFragments = append(rawQueryFragments, qp)
+				}
+			}
+
+		}
+
+		if params.Metadata != nil {
+
+			if queryFrag, err := runtime.StyleParamWithOptions("form", true, "metadata", *params.Metadata, runtime.StyleParamOptions{ParamLocation: runtime.ParamLocationQuery, Type: "string", Format: ""}); err != nil {
 				return nil, err
 			} else {
 				for _, qp := range strings.Split(queryFrag, "&") {

@@ -15,6 +15,7 @@ const normalizationFixture = `{
   "components":{
     "schemas":{
       "ProjectScoreType":{"type":"string","enum":["slider","categorical"]},
+      "EnvVarSecretCategory":{"type":"string","enum":["env_var"]},
       "NullableEnum":{"type":"string","enum":["scorer",null],"default":"scorer"},
       "NullableUnion":{"anyOf":[{"type":"string"},{"type":"null"}]},
       "Payload":{"type":"object","properties":{"count":{"type":"integer","default":9007199254740993}},"example":{"enum":[null],"anyOf":[{"type":"null"}]}}
@@ -23,6 +24,10 @@ const normalizationFixture = `{
       "ProjectScoreType":{
         "name":"score_type","in":"query","required":false,
         "schema":{"anyOf":[{"$ref":"#/components/schemas/ProjectScoreType"},{"type":"array","items":{"allOf":[{"$ref":"#/components/schemas/ProjectScoreType"},{"title":"project_score_type"}]}}]}
+      },
+      "EnvVarSecretCategory":{
+        "name":"secret_category","in":"query","required":false,
+        "schema":{"$ref":"#/components/schemas/EnvVarSecretCategory"}
       }
     }
   }
@@ -80,6 +85,16 @@ func TestNormalizePreservesSchemaMeaning(t *testing.T) {
 	require.Equal(t, "query", parameter["in"])
 	require.Equal(t, "ProjectScoreTypeParameter", parameter["x-go-name"])
 	require.Equal(t, before["schemas"].(map[string]any)["ProjectScoreType"], schemas["ProjectScoreType"])
+
+	require.Equal(t, map[string]any{
+		"name": "secret_category", "in": "query", "required": false,
+		"schema":    map[string]any{"$ref": "#/components/schemas/EnvVarSecretCategory"},
+		"x-go-name": "EnvVarSecretCategoryParameter",
+	}, after["parameters"].(map[string]any)["EnvVarSecretCategory"])
+	require.Equal(t, map[string]any{
+		"type": "string", "enum": []any{"env_var"},
+		"x-go-name": "EnvVarSecretCategoryFilter",
+	}, schemas["EnvVarSecretCategory"])
 
 	enum := schemas["NullableEnum"].(map[string]any)
 	require.Equal(t, []any{"scorer"}, enum["enum"])

@@ -17,6 +17,96 @@ import (
 	"time"
 )
 
+// Defines values for ProjectSettingsPatternAlertDestinations0Type.
+const (
+	ProjectSettingsPatternAlertDestinations0TypeWebhook ProjectSettingsPatternAlertDestinations0Type = "webhook"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSettingsPatternAlertDestinations0Type enum.
+func (e ProjectSettingsPatternAlertDestinations0Type) Valid() bool {
+	switch e {
+	case ProjectSettingsPatternAlertDestinations0TypeWebhook:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectSettingsPatternAlertDestinations1Type.
+const (
+	ProjectSettingsPatternAlertDestinations1TypeSlack ProjectSettingsPatternAlertDestinations1Type = "slack"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSettingsPatternAlertDestinations1Type enum.
+func (e ProjectSettingsPatternAlertDestinations1Type) Valid() bool {
+	switch e {
+	case ProjectSettingsPatternAlertDestinations1TypeSlack:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectSettingsPatternAlertDestinations2Severity.
+const (
+	ProjectSettingsPatternAlertDestinations2SeverityCritical ProjectSettingsPatternAlertDestinations2Severity = "critical"
+	ProjectSettingsPatternAlertDestinations2SeverityError    ProjectSettingsPatternAlertDestinations2Severity = "error"
+	ProjectSettingsPatternAlertDestinations2SeverityInfo     ProjectSettingsPatternAlertDestinations2Severity = "info"
+	ProjectSettingsPatternAlertDestinations2SeverityWarning  ProjectSettingsPatternAlertDestinations2Severity = "warning"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSettingsPatternAlertDestinations2Severity enum.
+func (e ProjectSettingsPatternAlertDestinations2Severity) Valid() bool {
+	switch e {
+	case ProjectSettingsPatternAlertDestinations2SeverityCritical:
+		return true
+	case ProjectSettingsPatternAlertDestinations2SeverityError:
+		return true
+	case ProjectSettingsPatternAlertDestinations2SeverityInfo:
+		return true
+	case ProjectSettingsPatternAlertDestinations2SeverityWarning:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectSettingsPatternAlertDestinations2Type.
+const (
+	ProjectSettingsPatternAlertDestinations2TypePagerduty ProjectSettingsPatternAlertDestinations2Type = "pagerduty"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSettingsPatternAlertDestinations2Type enum.
+func (e ProjectSettingsPatternAlertDestinations2Type) Valid() bool {
+	switch e {
+	case ProjectSettingsPatternAlertDestinations2TypePagerduty:
+		return true
+	default:
+		return false
+	}
+}
+
+// Defines values for ProjectSettingsPatternAlertMinSeverity.
+const (
+	ProjectSettingsPatternAlertMinSeverityHigh   ProjectSettingsPatternAlertMinSeverity = "high"
+	ProjectSettingsPatternAlertMinSeverityLow    ProjectSettingsPatternAlertMinSeverity = "low"
+	ProjectSettingsPatternAlertMinSeverityMedium ProjectSettingsPatternAlertMinSeverity = "medium"
+)
+
+// Valid indicates whether the value is a known member of the ProjectSettingsPatternAlertMinSeverity enum.
+func (e ProjectSettingsPatternAlertMinSeverity) Valid() bool {
+	switch e {
+	case ProjectSettingsPatternAlertMinSeverityHigh:
+		return true
+	case ProjectSettingsPatternAlertMinSeverityLow:
+		return true
+	case ProjectSettingsPatternAlertMinSeverityMedium:
+		return true
+	default:
+		return false
+	}
+}
+
 // Defines values for ProjectSettingsSpanFieldOrderLayout0.
 const (
 	ProjectSettingsSpanFieldOrderLayout0Full ProjectSettingsSpanFieldOrderLayout0 = "full"
@@ -95,6 +185,44 @@ type ProjectSettings struct {
 	// MonitorChartsUseMetricsStart If true, use metrics.start rather than created for monitor chart time bucket dimensions.
 	MonitorChartsUseMetricsStart nullable.Nullable[bool] `json:"monitor_charts_use_metrics_start,omitempty"`
 
+	// PatternAlertDestinations Project-wide Slack, webhook, and PagerDuty destinations for new and reactivated Pattern alerts. An empty array disables alerts.
+	PatternAlertDestinations nullable.Nullable[[]ProjectSettings_PatternAlertDestinations_Item] `json:"pattern_alert_destinations,omitempty"`
+
+	// PatternAlertInformational Whether new and reactivated informational Patterns send alerts, independent of `pattern_alert_min_severity`. Unset or null sends alerts for informational Patterns.
+	PatternAlertInformational nullable.Nullable[bool] `json:"pattern_alert_informational,omitempty"`
+
+	// PatternAlertMention Project-wide Slack user or agent and prompt for Pattern alert threads. Applies only to destinations in the selected workspace. Unset or null disables mentions.
+	PatternAlertMention nullable.Nullable[struct {
+		// MentionHandle Username shown for the selected user or agent. Mentions use mention_user_id.
+		MentionHandle *string `json:"mention_handle,omitempty"`
+
+		// MentionPrompt Message posted after the mention in a Pattern alert's thread. {{pattern}} is replaced with a link to the pattern. Defaults to "Please investigate this pattern: {{pattern}}. Review the evidence, identify the root cause, and suggest a fix."
+		MentionPrompt *string `json:"mention_prompt,omitempty"`
+
+		// MentionUserId Slack member ID of the user or agent to mention in a Pattern alert's thread to investigate the pattern.
+		MentionUserId string `json:"mention_user_id"`
+		WorkspaceId   string `json:"workspace_id"`
+	}] `json:"pattern_alert_mention,omitempty"`
+
+	// PatternAlertMinSeverity Lowest severity that sends Pattern alerts: `low`, `medium`, or `high`. New and reactivated Patterns below it don't send alerts, and raising an active Pattern's severity to it or above sends one. Patterns without a severity count as low. Informational Patterns follow `pattern_alert_informational` instead. Unset or null uses medium.
+	PatternAlertMinSeverity nullable.Nullable[ProjectSettingsPatternAlertMinSeverity] `json:"pattern_alert_min_severity,omitempty"`
+
+	// PatternExcludedCategories Patterns rubric categories that are turned off for this project. Patterns doesn't look for or assign them.
+	PatternExcludedCategories nullable.Nullable[[]string] `json:"pattern_excluded_categories,omitempty"`
+
+	// PatternSources Sources outside Braintrust that Patterns reads alongside this project's logs, each through a project MCP server. Up to 10 sources can be enabled.
+	PatternSources nullable.Nullable[[]struct {
+		// Disabled Whether Patterns skips this source. Unset means enabled.
+		Disabled *bool `json:"disabled,omitempty"`
+
+		// Instructions What the user wants Patterns to look for in this source, in their own words.
+		Instructions nullable.Nullable[string] `json:"instructions,omitempty"`
+
+		// McpServerId The project MCP server that reads this source.
+		McpServerId openapi_types.UUID `json:"mcp_server_id"`
+		Type        string             `json:"type"`
+	}] `json:"pattern_sources,omitempty"`
+
 	// RemoteEvalSources The remote eval sources to use for the project
 	RemoteEvalSources nullable.Nullable[[]struct {
 		Description nullable.Nullable[string] `json:"description,omitempty"`
@@ -103,7 +231,8 @@ type ProjectSettings struct {
 	}] `json:"remote_eval_sources,omitempty"`
 
 	// RequireAllHumanReviewScores If true, automatically complete a review after every assigned reviewer fills all human review scores visible to them.
-	RequireAllHumanReviewScores nullable.Nullable[bool] `json:"require_all_human_review_scores,omitempty"`
+	RequireAllHumanReviewScores nullable.Nullable[bool]       `json:"require_all_human_review_scores,omitempty"`
+	SessionIdFields             nullable.Nullable[[][]string] `json:"session_id_fields,omitempty"`
 
 	// SpanFieldOrder The order of the fields to display in the trace view
 	SpanFieldOrder nullable.Nullable[[]struct {
@@ -112,7 +241,97 @@ type ProjectSettings struct {
 		ObjectType string                                                   `json:"object_type"`
 		Position   string                                                   `json:"position"`
 	}] `json:"spanFieldOrder,omitempty"`
+	UserIdFields nullable.Nullable[[][]string] `json:"user_id_fields,omitempty"`
 }
+
+// ProjectSettingsPatternAlertDestinations0 defines model for ProjectSettings.PatternAlertDestinations.0.
+type ProjectSettingsPatternAlertDestinations0 struct {
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// Headers Custom HTTP headers to send with the webhook request
+	Headers *[]ProjectSettings_PatternAlertDestinations_0_Headers_Item `json:"headers,omitempty"`
+
+	// Type The type of action to take
+	Type ProjectSettingsPatternAlertDestinations0Type `json:"type"`
+
+	// Url The webhook URL to send the request to
+	Url string `json:"url"`
+}
+
+// ProjectSettingsPatternAlertDestinations0Headers0 defines model for ProjectSettings.PatternAlertDestinations.0.Headers.0.
+type ProjectSettingsPatternAlertDestinations0Headers0 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// Value The HTTP header value
+	Value string `json:"value"`
+}
+
+// ProjectSettingsPatternAlertDestinations0Headers1 defines model for ProjectSettings.PatternAlertDestinations.0.Headers.1.
+type ProjectSettingsPatternAlertDestinations0Headers1 struct {
+	// Name The HTTP header name. Connection, Content-Length, Content-Type, Expect, Host, Idempotency-Key, Keep-Alive, Transfer-Encoding, and Upgrade are reserved and can't be used.
+	Name string `json:"name"`
+
+	// SecretName The data-plane secret that holds the header value. The secret only works with the webhook URL it was saved for.
+	SecretName openapi_types.UUID `json:"secret_name"`
+}
+
+// ProjectSettings_PatternAlertDestinations_0_Headers_Item defines model for ProjectSettings.pattern_alert_destinations.0.headers.Item.
+type ProjectSettings_PatternAlertDestinations_0_Headers_Item struct {
+	union json.RawMessage
+}
+
+// ProjectSettingsPatternAlertDestinations0Type The type of action to take
+type ProjectSettingsPatternAlertDestinations0Type string
+
+// ProjectSettingsPatternAlertDestinations1 defines model for ProjectSettings.PatternAlertDestinations.1.
+type ProjectSettingsPatternAlertDestinations1 struct {
+	// Channel The Slack channel ID or resolved Slack member ID for a direct message
+	Channel string `json:"channel"`
+
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// MessageTemplate Custom message template for the alert
+	MessageTemplate *string `json:"message_template,omitempty"`
+
+	// Type The type of action to take
+	Type ProjectSettingsPatternAlertDestinations1Type `json:"type"`
+
+	// WorkspaceId The Slack workspace ID to post to
+	WorkspaceId string `json:"workspace_id"`
+}
+
+// ProjectSettingsPatternAlertDestinations1Type The type of action to take
+type ProjectSettingsPatternAlertDestinations1Type string
+
+// ProjectSettingsPatternAlertDestinations2 defines model for ProjectSettings.PatternAlertDestinations.2.
+type ProjectSettingsPatternAlertDestinations2 struct {
+	// FormattingPrompt Formatting instructions for Loop to use when generating notifications for [custom scheduled tasks](https://docs.braintrust.dev/loop/automations#create-a-loop-automation). These instructions do not affect the notification format for log alerts, Pattern alerts, environment alerts, Digest reports, or time window alerts that do not use Loop.
+	FormattingPrompt *string `json:"formatting_prompt,omitempty"`
+
+	// RoutingKeySecretName The data-plane secret containing the PagerDuty routing key
+	RoutingKeySecretName openapi_types.UUID                               `json:"routing_key_secret_name"`
+	Severity             ProjectSettingsPatternAlertDestinations2Severity `json:"severity"`
+
+	// Type The type of action to take
+	Type ProjectSettingsPatternAlertDestinations2Type `json:"type"`
+}
+
+// ProjectSettingsPatternAlertDestinations2Severity defines model for ProjectSettings.PatternAlertDestinations.2.Severity.
+type ProjectSettingsPatternAlertDestinations2Severity string
+
+// ProjectSettingsPatternAlertDestinations2Type The type of action to take
+type ProjectSettingsPatternAlertDestinations2Type string
+
+// ProjectSettings_PatternAlertDestinations_Item A delivery action available to an automation
+type ProjectSettings_PatternAlertDestinations_Item struct {
+	union json.RawMessage
+}
+
+// ProjectSettingsPatternAlertMinSeverity Lowest severity that sends Pattern alerts: `low`, `medium`, or `high`. New and reactivated Patterns below it don't send alerts, and raising an active Pattern's severity to it or above sends one. Patterns without a severity count as low. Informational Patterns follow `pattern_alert_informational` instead. Unset or null uses medium.
+type ProjectSettingsPatternAlertMinSeverity string
 
 // ProjectSettingsSpanFieldOrderLayout0 defines model for ProjectSettings.SpanFieldOrder.Layout.0.
 type ProjectSettingsSpanFieldOrderLayout0 string
@@ -123,6 +342,156 @@ type ProjectSettingsSpanFieldOrderLayout1 string
 // ProjectSettings_SpanFieldOrder_Layout defines model for ProjectSettings.SpanFieldOrder.Layout.
 type ProjectSettings_SpanFieldOrder_Layout struct {
 	union json.RawMessage
+}
+
+// AsProjectSettingsPatternAlertDestinations0Headers0 returns the union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item as a ProjectSettingsPatternAlertDestinations0Headers0
+func (t ProjectSettings_PatternAlertDestinations_0_Headers_Item) AsProjectSettingsPatternAlertDestinations0Headers0() (ProjectSettingsPatternAlertDestinations0Headers0, error) {
+	var body ProjectSettingsPatternAlertDestinations0Headers0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectSettingsPatternAlertDestinations0Headers0 overwrites any union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item as the provided ProjectSettingsPatternAlertDestinations0Headers0
+func (t *ProjectSettings_PatternAlertDestinations_0_Headers_Item) FromProjectSettingsPatternAlertDestinations0Headers0(v ProjectSettingsPatternAlertDestinations0Headers0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectSettingsPatternAlertDestinations0Headers0 performs a merge with any union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item, using the provided ProjectSettingsPatternAlertDestinations0Headers0
+func (t *ProjectSettings_PatternAlertDestinations_0_Headers_Item) MergeProjectSettingsPatternAlertDestinations0Headers0(v ProjectSettingsPatternAlertDestinations0Headers0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectSettingsPatternAlertDestinations0Headers1 returns the union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item as a ProjectSettingsPatternAlertDestinations0Headers1
+func (t ProjectSettings_PatternAlertDestinations_0_Headers_Item) AsProjectSettingsPatternAlertDestinations0Headers1() (ProjectSettingsPatternAlertDestinations0Headers1, error) {
+	var body ProjectSettingsPatternAlertDestinations0Headers1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectSettingsPatternAlertDestinations0Headers1 overwrites any union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item as the provided ProjectSettingsPatternAlertDestinations0Headers1
+func (t *ProjectSettings_PatternAlertDestinations_0_Headers_Item) FromProjectSettingsPatternAlertDestinations0Headers1(v ProjectSettingsPatternAlertDestinations0Headers1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectSettingsPatternAlertDestinations0Headers1 performs a merge with any union data inside the ProjectSettings_PatternAlertDestinations_0_Headers_Item, using the provided ProjectSettingsPatternAlertDestinations0Headers1
+func (t *ProjectSettings_PatternAlertDestinations_0_Headers_Item) MergeProjectSettingsPatternAlertDestinations0Headers1(v ProjectSettingsPatternAlertDestinations0Headers1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProjectSettings_PatternAlertDestinations_0_Headers_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProjectSettings_PatternAlertDestinations_0_Headers_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
+}
+
+// AsProjectSettingsPatternAlertDestinations0 returns the union data inside the ProjectSettings_PatternAlertDestinations_Item as a ProjectSettingsPatternAlertDestinations0
+func (t ProjectSettings_PatternAlertDestinations_Item) AsProjectSettingsPatternAlertDestinations0() (ProjectSettingsPatternAlertDestinations0, error) {
+	var body ProjectSettingsPatternAlertDestinations0
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectSettingsPatternAlertDestinations0 overwrites any union data inside the ProjectSettings_PatternAlertDestinations_Item as the provided ProjectSettingsPatternAlertDestinations0
+func (t *ProjectSettings_PatternAlertDestinations_Item) FromProjectSettingsPatternAlertDestinations0(v ProjectSettingsPatternAlertDestinations0) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectSettingsPatternAlertDestinations0 performs a merge with any union data inside the ProjectSettings_PatternAlertDestinations_Item, using the provided ProjectSettingsPatternAlertDestinations0
+func (t *ProjectSettings_PatternAlertDestinations_Item) MergeProjectSettingsPatternAlertDestinations0(v ProjectSettingsPatternAlertDestinations0) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectSettingsPatternAlertDestinations1 returns the union data inside the ProjectSettings_PatternAlertDestinations_Item as a ProjectSettingsPatternAlertDestinations1
+func (t ProjectSettings_PatternAlertDestinations_Item) AsProjectSettingsPatternAlertDestinations1() (ProjectSettingsPatternAlertDestinations1, error) {
+	var body ProjectSettingsPatternAlertDestinations1
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectSettingsPatternAlertDestinations1 overwrites any union data inside the ProjectSettings_PatternAlertDestinations_Item as the provided ProjectSettingsPatternAlertDestinations1
+func (t *ProjectSettings_PatternAlertDestinations_Item) FromProjectSettingsPatternAlertDestinations1(v ProjectSettingsPatternAlertDestinations1) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectSettingsPatternAlertDestinations1 performs a merge with any union data inside the ProjectSettings_PatternAlertDestinations_Item, using the provided ProjectSettingsPatternAlertDestinations1
+func (t *ProjectSettings_PatternAlertDestinations_Item) MergeProjectSettingsPatternAlertDestinations1(v ProjectSettingsPatternAlertDestinations1) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+// AsProjectSettingsPatternAlertDestinations2 returns the union data inside the ProjectSettings_PatternAlertDestinations_Item as a ProjectSettingsPatternAlertDestinations2
+func (t ProjectSettings_PatternAlertDestinations_Item) AsProjectSettingsPatternAlertDestinations2() (ProjectSettingsPatternAlertDestinations2, error) {
+	var body ProjectSettingsPatternAlertDestinations2
+	err := json.Unmarshal(t.union, &body)
+	return body, err
+}
+
+// FromProjectSettingsPatternAlertDestinations2 overwrites any union data inside the ProjectSettings_PatternAlertDestinations_Item as the provided ProjectSettingsPatternAlertDestinations2
+func (t *ProjectSettings_PatternAlertDestinations_Item) FromProjectSettingsPatternAlertDestinations2(v ProjectSettingsPatternAlertDestinations2) error {
+	b, err := json.Marshal(v)
+	t.union = b
+	return err
+}
+
+// MergeProjectSettingsPatternAlertDestinations2 performs a merge with any union data inside the ProjectSettings_PatternAlertDestinations_Item, using the provided ProjectSettingsPatternAlertDestinations2
+func (t *ProjectSettings_PatternAlertDestinations_Item) MergeProjectSettingsPatternAlertDestinations2(v ProjectSettingsPatternAlertDestinations2) error {
+	b, err := json.Marshal(v)
+	if err != nil {
+		return err
+	}
+
+	merged, err := runtime.JSONMerge(t.union, b)
+	t.union = merged
+	return err
+}
+
+func (t ProjectSettings_PatternAlertDestinations_Item) MarshalJSON() ([]byte, error) {
+	b, err := t.union.MarshalJSON()
+	return b, err
+}
+
+func (t *ProjectSettings_PatternAlertDestinations_Item) UnmarshalJSON(b []byte) error {
+	err := t.union.UnmarshalJSON(b)
+	return err
 }
 
 // AsProjectSettingsSpanFieldOrderLayout0 returns the union data inside the ProjectSettings_SpanFieldOrder_Layout as a ProjectSettingsSpanFieldOrderLayout0
