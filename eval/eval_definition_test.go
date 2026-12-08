@@ -149,3 +149,25 @@ func TestMergeOpts_RunValuesOverrideDeclaredDefaults(t *testing.T) {
 
 	assert.Equal(t, "claude", opts.Parameters.String("model"))
 }
+
+// The remote eval runner builds its own RunOpts and never sets Parallelism, so
+// the definition is the only place a playground run can get it from.
+func TestMergeOpts_ParallelismFallsBackToEvalDefinition(t *testing.T) {
+	t.Parallel()
+
+	ev := &Eval[testInput, testOutput]{
+		Name:        "my-eval",
+		Parallelism: 4,
+		Task: T(func(_ context.Context, in testInput) (testOutput, error) {
+			return testOutput{}, nil
+		}),
+	}
+
+	opts, err := mergeOpts(ev, RunOpts[testInput, testOutput]{})
+	require.NoError(t, err)
+	assert.Equal(t, 4, opts.Parallelism)
+
+	opts, err = mergeOpts(ev, RunOpts[testInput, testOutput]{Parallelism: 8})
+	require.NoError(t, err)
+	assert.Equal(t, 8, opts.Parallelism)
+}

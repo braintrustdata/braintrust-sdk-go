@@ -149,6 +149,12 @@ type Eval[I, R any] struct {
 	// Optional; falls back to the default project from the client.
 	ProjectName string
 
+	// Parallelism is the number of cases to run at once. Optional;
+	// [RunOpts.Parallelism] overrides it. It is how an eval sets its
+	// parallelism for playground runs, whose RunOpts the remote eval runner
+	// builds.
+	Parallelism int
+
 	// evaluator holds the infrastructure (session, tracer, API client)
 	// needed to run the eval. Set by NewEval / braintrust.NewEval.
 	evaluator *Evaluator[I, R]
@@ -198,7 +204,8 @@ type RunOpts[I, R any] struct {
 	// Update appends to an existing experiment when true (default: false).
 	Update bool
 
-	// Parallelism is the number of goroutines (default: 1).
+	// Parallelism is the number of goroutines. Defaults to [Eval.Parallelism],
+	// then 1.
 	Parallelism int
 
 	// Quiet suppresses result output (default: false).
@@ -251,6 +258,11 @@ func mergeOpts[I, R any](ev *Eval[I, R], ro RunOpts[I, R]) (Opts[I, R], error) {
 		dataset = ev.Dataset
 	}
 
+	parallelism := ro.Parallelism
+	if parallelism == 0 {
+		parallelism = ev.Parallelism
+	}
+
 	// Resolved here so a declared default reaches the task on every path -- a
 	// local run, the CLI, or a playground request that omits the value.
 	parameters, err := ev.ParameterSchema.Resolve(ro.Parameters)
@@ -268,7 +280,7 @@ func mergeOpts[I, R any](ev *Eval[I, R], ro RunOpts[I, R]) (Opts[I, R], error) {
 		Tags:        ro.Tags,
 		Metadata:    ro.Metadata,
 		Update:      ro.Update,
-		Parallelism: ro.Parallelism,
+		Parallelism: parallelism,
 		Quiet:       ro.Quiet,
 		Hooks:       ro.Hooks,
 		SpanParent:  ro.SpanParent,

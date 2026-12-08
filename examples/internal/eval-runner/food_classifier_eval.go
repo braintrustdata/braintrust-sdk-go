@@ -78,6 +78,10 @@ func foodClassifier() *eval.Eval[string, string] {
 
 		Scorers:     []eval.Scorer[string, string]{exactMatch, validCategory},
 		ProjectName: "go-sdk-examples",
+
+		// Playground runs build their own RunOpts, so the definition is where
+		// an eval sets how many cases run at once.
+		Parallelism: 4,
 		Dataset: eval.NewDataset([]eval.Case[string, string]{
 			{Input: "A crisp red apple", Expected: "fruit"},
 			{Input: "Fresh banana", Expected: "fruit"},
