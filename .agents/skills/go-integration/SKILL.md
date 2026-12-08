@@ -1,11 +1,9 @@
 ---
 name: go-integration
-description: This skill is for writing integrations to the Go SDK. Claude acts as the engineer implementing LLM provider integrations. Use when adding support for OpenAI-like providers, Anthropic-like providers, or other LLM frameworks. Covers TDD workflow, comprehensive testing (streaming/non-streaming/tokens), VCR cassettes, orchestrion auto-instrumentation, and golangci-lint compliance.
+description: Use when adding or extending an LLM provider or framework integration under trace/contrib/ (OpenAI-like or Anthropic-like SDKs, agent frameworks). Covers choosing an integration pattern, per-integration Go module setup, VCR-recorded tests (streaming/non-streaming/tokens), orchestrion auto-instrumentation, and examples.
 ---
 
 # Writing Go SDK Integrations
-
-**This skill is for writing integrations.** Claude acts as the Braintrust engineer implementing new integrations to the Go SDK.
 
 ## Reference Integrations
 
@@ -22,7 +20,7 @@ Study existing integrations as examples. Choose the pattern that matches your pr
 | **Callback** | `trace/contrib/cloudwego/eino/` | Framework has a global `callbacks.Handler` + per-invocation hook |
 | **Callback** | `trace/contrib/adk/` | Framework wires per-agent / per-tool callbacks on a config struct |
 
-**Before starting**: Examine the provider library's documentation and source to identify ALL methods that call LLM APIs.
+An integration should trace every provider SDK method that calls an LLM API (chat, streaming, embeddings, and so on), so read the provider library's documentation and source to list them before choosing a pattern.
 
 ## Integration Patterns
 
@@ -63,7 +61,7 @@ For streaming responses, aggregate chunks and capture final usage:
 
 ## Required Components
 
-Each integration lives in its own Go module under `trace/contrib/`. **Do in this order:**
+Each integration lives in its own Go module under `trace/contrib/`, and it is complete when all of these exist. Order only matters for the generated steps: run `make generate` and `make mod-verify` after the files they read are in place.
 
 - [ ] **Go module**: `trace/contrib/yourprovider/go.mod` (see [Module Setup](#module-setup) below)
 - [ ] **Register module**: Add to `scripts/nested_modules.txt` and `go.work`
@@ -71,8 +69,8 @@ Each integration lives in its own Go module under `trace/contrib/`. **Do in this
 - [ ] **Endpoint parsers**: `trace/contrib/yourprovider/messages.go` (etc.)
 - [ ] **Tests**: `trace/contrib/yourprovider/traceyourprovider_test.go`
 - [ ] **VCR cassettes**: `trace/contrib/yourprovider/testdata/cassettes/`
-- [ ] **Orchestrion config**: `trace/contrib/yourprovider/orchestrion.yml` — **mandatory**
-- [ ] **Orchestrion deps**: `trace/contrib/yourprovider/orchestrion.go` — **mandatory**, even if the YAML template's imports appear already satisfied. Every integration ships both files; use blank imports (see `trace/contrib/openai/orchestrion.go` and `trace/contrib/anthropic/orchestrion.go`) to pull the packages referenced by `orchestrion.yml` into the module graph.
+- [ ] **Orchestrion config**: `trace/contrib/yourprovider/orchestrion.yml`
+- [ ] **Orchestrion deps**: `trace/contrib/yourprovider/orchestrion.go`, even if the YAML template's imports appear already satisfied (see [Orchestrion Auto-Instrumentation](#orchestrion-auto-instrumentation) for why)
 - [ ] **Update all package**: Add blank import to `trace/contrib/all/all.go` + add `require` and `replace` directives in `trace/contrib/all/go.mod`
 - [ ] **Run generate**: `make generate` to regenerate `trace/contrib/all/orchestrion.yml` from the per-integration YAML files
 - [ ] **Tidy all modules**: `make mod-verify` to ensure all go.mod/go.sum are consistent and the manifest matches
@@ -90,9 +88,9 @@ Every integration is its own Go module. This keeps the root SDK dependency-free 
 ```
 module github.com/braintrustdata/braintrust-sdk-go/trace/contrib/yourprovider
 
-go 1.24.4
+go <same as the root go.mod>
 
-toolchain go1.26.10
+toolchain <same as the root go.mod>
 
 require (
     github.com/braintrustdata/braintrust-sdk-go v0.0.0
@@ -102,10 +100,11 @@ require (
 
 // Required: point to repo root so local development works in go.work mode.
 // The release pipeline pins v0.0.0 to the real version (e.g. v0.5.0) before
-// tagging via `go mod edit` + `GOWORK=off go mod tidy`; do NOT hand-edit it.
+// tagging via `go mod edit` + `GOWORK=off go mod tidy`, so leave it to the pipeline.
 replace github.com/braintrustdata/braintrust-sdk-go => ../../..
 ```
 
+- Copy the `go` and `toolchain` lines from the root `go.mod`; `go_version_policy_test.go` fails when a nested module's `go` directive doesn't match the oldest Go version CI tests.
 - Use `v0.0.0` when first creating the module. After the next release, the merged `go.mod` on `main` will carry the real pinned version — that is expected (see `docs/PUBLISHING.md`).
 - The `replace` directive depth depends on nesting: `../../..` for `trace/contrib/yourprovider/`, `../../../..` for `trace/contrib/cloudwego/eino/`, etc.
 
@@ -169,12 +168,7 @@ Many LLM frameworks support multi-step agents with tool calling, subagent delega
 
 ## VCR Testing
 
-**Prefer real tests over mocks.** All integration tests must use real API requests recorded via VCR — actual HTTP against the live provider, captured into a cassette that later runs in replay mode. Mocks, fake HTTP handlers, `httptest.NewServer` with canned JSON, stub SDK clients, hand-crafted eventstream frames, and similar test doubles are a **last resort**. They are only acceptable when:
-
-- the real API cannot be recorded (e.g. a non-deterministic binary protocol that go-vcr can't round-trip), **or**
-- the provider has no accessible test account for this repo
-
-When you reach for a mock, document in a comment on the test *why* VCR wasn't viable. Do not default to mocks because they're faster to write — cassettes catch real bugs (wire-format changes, header scrubbing, streaming framing) that mocks will not.
+Integration tests record real HTTP against the live provider into a cassette that later runs in replay mode (AGENTS.md has the rule and when a mock is acceptable). For integrations, the test doubles to avoid include `httptest.NewServer` with canned JSON, stub SDK clients, and hand-crafted eventstream frames: they are faster to write but miss the wire-format and streaming-framing bugs that cassettes catch.
 
 Use `internal/vcr` and `internal/oteltest` packages for HTTP recording/replay and span verification.
 
@@ -193,16 +187,11 @@ Use `internal/vcr` and `internal/oteltest` packages for HTTP recording/replay an
 6. Use `exporter.FlushOne()` or `exporter.Flush()` to get spans
 7. Use span helper methods: `AssertNameIs()`, `AssertInTimeRange()`, `Metadata()`, `Metrics()`, `Input()`, `Output()`
 
-**VCR Modes:**
-- `VCR_MODE=replay` (default): Use recorded cassettes
-- `VCR_MODE=record`: Record new cassettes (requires API keys)
-- `VCR_MODE=off`: Live API calls (requires API keys)
-
 **Cassette location:** `testdata/cassettes/<TestFunctionName>.yaml`
 
 ## Orchestrion Auto-Instrumentation
 
-Orchestrion provides compile-time tracing injection with zero code changes. **Every integration must ship both `orchestrion.yml` and `orchestrion.go`.** There are no exceptions.
+Orchestrion injects tracing at compile time, so users get an integration without code changes.
 
 **References:**
 - Middleware pattern (SDK option): `trace/contrib/openai/orchestrion.yml`, `trace/contrib/anthropic/orchestrion.yml`
@@ -215,12 +204,14 @@ Orchestrion provides compile-time tracing injection with zero code changes. **Ev
 - Combined config: `trace/contrib/all/orchestrion.yml` (auto-generated — do not hand-edit)
 - Generator source: `internal/genorchestrion/` (run via `make generate`)
 
-**Required files (all mandatory):**
+**Files each integration ships:**
 1. `orchestrion.yml` — Define join-points and advice. Pick the closest reference above.
-2. `orchestrion.go` — Blank imports pulling every package referenced by `orchestrion.yml` templates into the module graph (e.g. `_ "github.com/openai/openai-go/option"`). Required even when those packages are already imported elsewhere in the integration — the contract is uniform across integrations.
+2. `orchestrion.go` — Blank imports pulling every package referenced by `orchestrion.yml` templates into the module graph (e.g. `_ "github.com/openai/openai-go/option"`), because the injected code needs them at compile time. Add it even when those packages are already imported elsewhere in the integration, so the contract stays uniform and a later import change can't drop a template dependency. (`adk` and `langchaingo` don't have one yet.)
 3. Blank import in `trace/contrib/all/all.go`.
 4. Corresponding `require` + `replace` in `trace/contrib/all/go.mod`.
 5. Run `make generate` to update the combined `trace/contrib/all/orchestrion.yml`, then `make mod-verify` to tidy go.mod/go.sum everywhere.
+
+`make test-orchestrion` runs `TestOrchestrionInjection` (`trace/contrib/orchestrion_test.go`), which builds an orchestrion-instrumented consumer and checks that spans are created.
 
 ## Examples
 
@@ -232,33 +223,30 @@ Orchestrion provides compile-time tracing injection with zero code changes. **Ev
 **Customer example** (`examples/yourprovider/main.go`):
 - Concise, shows basic usage with manual middleware
 - Creates root span, makes API call, prints permalink
-- **MUST use real model SDK** — no mocks, stubs, or fake responses
 
 **Internal example** (`examples/internal/yourprovider/main.go`):
-- Comprehensive feature coverage for CI validation
-- **Must cover**: non-streaming, streaming, tool calling (agentic turn), and multiple providers where available
+- Comprehensive feature coverage for end-to-end validation
+- Covers non-streaming, streaming, tool calling (agentic turn), and multiple providers where available
 - Skip sections gracefully when optional API keys are not set (e.g. `if key := os.Getenv("ANTHROPIC_API_KEY"); key != ""`)
-- **MUST use real model SDK** — no mocks, stubs, or fake responses
 - Read API keys from environment variables
 
-> **Rule**: Examples must always use real provider SDKs with real API keys. Never use mock models, stub implementations, or hardcoded fake responses. For callback-based integrations, use the real model implementation from the provider's extension library rather than a hand-rolled callback invoker.
+Both kinds use the real provider SDK with real API keys, never mock models, stub implementations, or hardcoded responses: examples are where users and maintainers see the integration produce real spans in Braintrust. For callback-based integrations, use the real model implementation from the provider's extension library rather than a hand-rolled callback invoker.
 
-## TDD Workflow
+## Running Tests
 
-**After EVERY major change**: test -> lint -> fix -> commit cycle
+Integration modules are separate Go modules, so pass `-C <module-dir>` to run `go test` in the right module context. `make test` does this for every module, and the integration is done when `make ci` passes.
 
-1. **Write one failing test**
-2. **Implement minimal code** to pass
-3. **Run tests for your module**: `VCR_MODE=replay go test -C trace/contrib/yourprovider ./...`
-4. **Record cassettes** (when needed): `VCR_MODE=record go test -C trace/contrib/yourprovider -v -run=TestName ./...`
-5. **Run all tests**: `make test` (runs root + all nested modules)
-6. **Lint**: `make lint` (fix issues before committing)
-7. **Run CI**: `make ci` before committing
-8. **Repeat cycle** for: basic -> streaming -> errors -> tools -> tokens
+```bash
+# Test a single nested module:
+VCR_MODE=replay go test -C trace/contrib/yourprovider ./...
 
-> **Note**: Integration modules are separate Go modules, so use `-C <module-dir>` to run tests in the correct module context. `make test` handles this automatically for all modules.
+# Record cassettes for a single nested module:
+VCR_MODE=record go test -C trace/contrib/yourprovider -v -run=TestName ./...
+```
 
 ## Defensive Coding
+
+Tracing must never break the user's API call: `trace/internal/middleware.go` logs span start/tag errors and still passes the request and response through. Tracers follow the same rule, so a parsing or marshaling failure is logged or recorded on the span, not returned to the caller. In practice:
 
 - Nil checks before accessing nested fields
 - Type assertions with ok checks: `if v, ok := m["key"].(string); ok { ... }`
@@ -296,30 +284,14 @@ Set these standard Braintrust attributes:
 | `braintrust.metrics` | Token counts, timing |
 | `braintrust.span_attributes` | Span type info |
 
-## Linting & CI
-
-```bash
-make lint         # Run golangci-lint
-make fmt          # Format code
-make test         # Run tests for root + all nested modules (VCR replay)
-make mod-verify   # Tidy all go.mod files and verify manifest
-make ci           # Full CI: lint + mod-verify + test + build
-
-# Test a single nested module:
-VCR_MODE=replay go test -C trace/contrib/yourprovider ./...
-
-# Record cassettes for a single nested module:
-VCR_MODE=record go test -C trace/contrib/yourprovider -v -run=TestName ./...
-```
-
 ## Reference Files
 
-- Integrations (one Go module each): `trace/contrib/{openai,anthropic,genai,genkit,langchaingo,adk,cloudwego/eino,github.com/sashabaranov/go-openai}/`
+- Integrations (one Go module each): the paths in `scripts/nested_modules.txt`, except the `trace/contrib/all` meta-module
 - Module manifests: `trace/contrib/*/go.mod`
 - Tests: `trace/contrib/*/trace*_test.go` (also `context_test.go`, `nested_test.go`, `integration_test.go`, `golden_test.go` in some integrations)
 - Shared middleware helper: `trace/internal/middleware.go`, `trace/internal/utils.go`
 - Test helpers: `internal/oteltest/oteltest.go`, `internal/vcr/vcr.go`
-- Examples: `examples/{openai,anthropic,genai,genkit,langchaingo,adk,sashabaranov-openai}/main.go`, `examples/cloudwego/eino/main.go`
+- Customer examples: `examples/<provider>/main.go` (e.g. `examples/openai/main.go`, `examples/cloudwego/eino/main.go`)
 - Internal examples: `examples/internal/*/main.go` (see `examples/internal/README.md`)
 - Orchestrion per-integration: `trace/contrib/*/orchestrion.yml` + `trace/contrib/*/orchestrion.go`
 - Orchestrion combined (generated): `trace/contrib/all/orchestrion.yml`
