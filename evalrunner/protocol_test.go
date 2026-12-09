@@ -178,7 +178,11 @@ func vcrSession(t *testing.T) func(context.Context) (*session, error) {
 		if err != nil {
 			return nil, err
 		}
-		return &session{session: authSession, api: https.NewGenerated(httpsClient)}, nil
+		return &session{
+			session: authSession,
+			api:     https.NewGenerated(httpsClient),
+			scorers: newScorerClient(httpsClient),
+		}, nil
 	}
 }
 
