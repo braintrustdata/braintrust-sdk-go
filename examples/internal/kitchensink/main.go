@@ -40,6 +40,7 @@ import (
 	"github.com/braintrustdata/braintrust-sdk-go"
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
 	"github.com/braintrustdata/braintrust-sdk-go/openapi"
+	bttrace "github.com/braintrustdata/braintrust-sdk-go/trace"
 	"github.com/braintrustdata/braintrust-sdk-go/trace/attachment"
 	traceanthropic "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic"
 	traceopenai "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai"
@@ -54,7 +55,7 @@ func main() {
 	}
 
 	// Initialize TracerProvider and Braintrust client
-	tp := trace.NewTracerProvider()
+	tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.TimeOrderedIDGenerator()))
 	defer tp.Shutdown(context.Background()) //nolint:errcheck
 	otel.SetTracerProvider(tp)
 

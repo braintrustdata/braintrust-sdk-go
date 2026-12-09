@@ -105,13 +105,14 @@ import (
     "go.opentelemetry.io/otel"
     "go.opentelemetry.io/otel/sdk/trace"
     "github.com/braintrustdata/braintrust-sdk-go"
+    bttrace "github.com/braintrustdata/braintrust-sdk-go/trace"
 )
 
 func main() {
     ctx := context.Background()
 
-    // Set up OpenTelemetry tracer
-    tp := trace.NewTracerProvider()
+    // Set up OpenTelemetry tracer with time-ordered root span IDs
+    tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.TimeOrderedIDGenerator()))
     defer tp.Shutdown(ctx)
     otel.SetTracerProvider(tp)
 
