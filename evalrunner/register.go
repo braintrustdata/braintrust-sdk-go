@@ -246,7 +246,7 @@ func (r *registeredEvalImpl[I, R]) withRemoteScorers(cfg *evalRunConfig) *eval.E
 	scorers := make([]eval.Scorer[I, R], 0, len(def.Scorers)+len(cfg.req.Scores))
 	scorers = append(scorers, def.Scorers...)
 	for _, score := range cfg.req.Scores {
-		scorers = append(scorers, newRemoteScorer[I, R](cfg.session.apiClient(), score))
+		scorers = append(scorers, newRemoteScorer[I, R](cfg.session.scorerClient(), score))
 	}
 	def.Scorers = scorers
 	return &def

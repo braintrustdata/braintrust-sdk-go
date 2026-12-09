@@ -70,6 +70,17 @@ func NewWrappedClient(apiKey, baseURL string, httpClient *http.Client, log logge
 	}
 }
 
+// WithTimeout returns a copy of the client whose requests time out after
+// timeout. The copy keeps the transport, so wrappers such as VCR still apply.
+func (c *Client) WithTimeout(timeout time.Duration) *Client {
+	httpClient := *c.httpClient
+	httpClient.Timeout = timeout
+
+	clone := *c
+	clone.httpClient = &httpClient
+	return &clone
+}
+
 // APIKey returns the API key used by this client.
 func (c *Client) APIKey() string {
 	return c.apiKey

@@ -3,6 +3,7 @@ package evalrunner
 import (
 	"context"
 	"fmt"
+	"time"
 
 	"github.com/braintrustdata/braintrust-sdk-go/config"
 	"github.com/braintrustdata/braintrust-sdk-go/internal/auth"
@@ -20,7 +21,13 @@ import (
 type session struct {
 	session *auth.Session
 	api     *openapi.Client
+	scorers *openapi.Client
 }
+
+// scorerInvokeTimeout bounds one playground scorer call. An LLM judge sends no
+// response headers until it finishes, which can take longer than the API
+// client's timeout allows.
+const scorerInvokeTimeout = 5 * time.Minute
 
 // newSession logs in and builds an API client.
 func newSession(ctx context.Context, apiKey, appURL, apiURL, orgName string, log logger.Logger) (*session, error) {
@@ -44,9 +51,17 @@ func newSession(ctx context.Context, apiKey, appURL, apiURL, orgName string, log
 	}
 
 	apiInfo := authSession.APIInfo()
-	apiClient := https.NewGenerated(https.NewClient(apiInfo.APIKey, apiInfo.APIURL, log))
+	apiTransport := https.NewClient(apiInfo.APIKey, apiInfo.APIURL, log)
 
-	return &session{session: authSession, api: apiClient}, nil
+	return &session{
+		session: authSession,
+		api:     https.NewGenerated(apiTransport),
+		scorers: newScorerClient(apiTransport),
+	}, nil
+}
+
+func newScorerClient(transport *https.Client) *openapi.Client {
+	return https.NewGenerated(transport.WithTimeout(scorerInvokeTimeout))
 }
 
 // newSessionFromEnv builds a session from the environment bt gave us.
@@ -68,8 +83,8 @@ func newSessionFromEnv(ctx context.Context, log logger.Logger) (*session, error)
 	return newSession(ctx, cfg.APIKey, appURL, cfg.APIURL, cfg.OrgName, log)
 }
 
-// authSession and apiClient tolerate a nil session, which is what a
-// --no-send-logs run has.
+// authSession, apiClient, and scorerClient tolerate a nil session, which is
+// what a --no-send-logs run has.
 func (s *session) authSession() *auth.Session {
 	if s == nil {
 		return nil
@@ -82,6 +97,13 @@ func (s *session) apiClient() *openapi.Client {
 		return nil
 	}
 	return s.api
+}
+
+func (s *session) scorerClient() *openapi.Client {
+	if s == nil {
+		return nil
+	}
+	return s.scorers
 }
 
 func (s *session) Close() {

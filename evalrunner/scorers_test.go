@@ -1,14 +1,45 @@
 package evalrunner
 
 import (
+	"context"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
+	"github.com/braintrustdata/braintrust-sdk-go/internal/https"
+	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
+
+// An LLM judge sends no response headers until it finishes, so a slow one must
+// not hit the API client's timeout. A fake server stands in for Braintrust
+// because a cassette replays at once and cannot reproduce a slow response.
+// https://github.com/braintrustdata/braintrust-sdk-go/issues/313
+func TestInvokeScorer_OutlastsTheAPIClientTimeout(t *testing.T) {
+	t.Parallel()
+
+	const apiTimeout = 50 * time.Millisecond
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		select {
+		case <-time.After(4 * apiTimeout):
+		case <-r.Context().Done():
+			return
+		}
+		_, _ = w.Write([]byte(`{"name":"judge","score":1}`))
+	}))
+	t.Cleanup(server.Close)
+
+	transport := https.NewWrappedClient("test-key", server.URL, &http.Client{Timeout: apiTimeout}, logger.Discard())
+
+	output, err := invokeScorer(context.Background(), newScorerClient(transport), map[string]any{"function_id": "judge"}, map[string]any{"output": "fruit"})
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"name":"judge","score":1}`, string(output))
+}
 
 func TestDecodeRemoteScore(t *testing.T) {
 	t.Parallel()
