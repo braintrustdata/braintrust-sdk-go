@@ -15,7 +15,8 @@ import (
 // root_span_id.
 //
 // The high 64 bits follow the UUIDv7 layout: a 48-bit Unix millisecond
-// timestamp, the version nibble 7 and 12 more bits. The low 64 bits are fully
+// timestamp, the version nibble 7, the marker bits 10 and 10 more bits, so the
+// hex form matches ^[0-9a-f]{12}7[89ab]. The low 64 bits are fully
 // random and deliberately omit the UUID variant bits, because
 // sdktrace.TraceIDRatioBased and W3C Trace Context read them as uniformly
 // random. Span IDs stay random.
@@ -31,6 +32,7 @@ type timeOrderedIDGenerator struct{}
 
 func (timeOrderedIDGenerator) NewIDs(context.Context) (oteltrace.TraceID, oteltrace.SpanID) {
 	traceID := oteltrace.TraceID(uuid.Must(uuid.NewV7()))
+	traceID[6] = traceID[6]&0xf3 | 0x08
 	binary.BigEndian.PutUint64(traceID[8:], rand.Uint64())
 	return traceID, newRandomSpanID()
 }

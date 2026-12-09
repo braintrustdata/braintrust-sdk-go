@@ -13,8 +13,8 @@ import (
 )
 
 // Braintrust uses the trace ID as root_span_id, so a tracer provider built with
-// TimeOrderedIDGenerator must emit trace IDs that start with the creation time
-// and the UUIDv7 version nibble, and valid random span IDs.
+// TimeOrderedIDGenerator must emit trace IDs that start with the creation time,
+// the UUIDv7 version nibble and the [89ab] marker, and valid random span IDs.
 func TestTimeOrderedIDGeneratorTraceIDs(t *testing.T) {
 	tp := sdktrace.NewTracerProvider(sdktrace.WithIDGenerator(TimeOrderedIDGenerator()))
 	defer func() { _ = tp.Shutdown(context.Background()) }()
@@ -26,7 +26,7 @@ func TestTimeOrderedIDGeneratorTraceIDs(t *testing.T) {
 
 	sc := span.SpanContext()
 	traceID := sc.TraceID().String()
-	assert.Regexp(t, regexp.MustCompile(`^[0-9a-f]{12}7[0-9a-f]{19}$`), traceID)
+	assert.Regexp(t, regexp.MustCompile(`^[0-9a-f]{12}7[89ab][0-9a-f]{18}$`), traceID)
 	createdMs, err := strconv.ParseInt(traceID[:12], 16, 64)
 	require.NoError(t, err)
 	assert.GreaterOrEqual(t, createdMs, before)
