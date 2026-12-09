@@ -112,7 +112,7 @@ func main() {
     ctx := context.Background()
 
     // Set up OpenTelemetry tracer with time-ordered root span IDs
-    tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.TimeOrderedIDGenerator()))
+    tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.UUIDv7IDGenerator()))
     defer tp.Shutdown(ctx)
     otel.SetTracerProvider(tp)
 

@@ -109,7 +109,7 @@ func (r *registeredEvalImpl[I, R]) run(ctx context.Context, cfg *evalRunConfig) 
 	// clients, custom spans) appear in the same trace as eval spans.
 	tp := cfg.tracerProvider
 	if tp == nil {
-		tp = sdktrace.NewTracerProvider(sdktrace.WithIDGenerator(bttrace.TimeOrderedIDGenerator()))
+		tp = sdktrace.NewTracerProvider(sdktrace.WithIDGenerator(bttrace.UUIDv7IDGenerator()))
 		defer func() {
 			shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 			defer cancel()
