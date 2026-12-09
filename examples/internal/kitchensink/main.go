@@ -55,7 +55,7 @@ func main() {
 	}
 
 	// Initialize TracerProvider and Braintrust client
-	tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.UUIDv7IDGenerator()))
+	tp := trace.NewTracerProvider(trace.WithIDGenerator(bttrace.TimeOrderedIDGenerator()))
 	defer tp.Shutdown(context.Background()) //nolint:errcheck
 	otel.SetTracerProvider(tp)
 
