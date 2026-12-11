@@ -141,12 +141,16 @@ func (d *dataset) nextAs(target interface{}) error {
 		return io.EOF
 	}
 
-	if err := json.Unmarshal(d.events[d.index], target); err != nil {
-		return fmt.Errorf("failed to unmarshal event: %w", err)
-	}
-
+	// Advance past the event even when it cannot be decoded. Otherwise every
+	// later call re-reads the same event and fails the same way, and a caller
+	// that keeps iterating after an error (as the eval runner does) never
+	// reaches the end of the dataset.
+	raw := d.events[d.index]
 	d.index++
 	d.recordCount++
+	if err := json.Unmarshal(raw, target); err != nil {
+		return fmt.Errorf("failed to unmarshal event: %w", err)
+	}
 	return nil
 }
 
