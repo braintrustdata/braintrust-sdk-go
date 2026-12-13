@@ -171,3 +171,25 @@ func TestMergeOpts_ParallelismFallsBackToEvalDefinition(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, 8, opts.Parallelism)
 }
+
+// The remote eval runner builds its own RunOpts and never sets TrialCount, so
+// the definition is the only place a playground run can get a default from.
+func TestMergeOpts_TrialCountFallsBackToEvalDefinition(t *testing.T) {
+	t.Parallel()
+
+	ev := &Eval[testInput, testOutput]{
+		Name:       "my-eval",
+		TrialCount: 3,
+		Task: T(func(_ context.Context, in testInput) (testOutput, error) {
+			return testOutput{}, nil
+		}),
+	}
+
+	opts, err := mergeOpts(ev, RunOpts[testInput, testOutput]{})
+	require.NoError(t, err)
+	assert.Equal(t, 3, opts.TrialCount)
+
+	opts, err = mergeOpts(ev, RunOpts[testInput, testOutput]{TrialCount: 5})
+	require.NoError(t, err)
+	assert.Equal(t, 5, opts.TrialCount)
+}

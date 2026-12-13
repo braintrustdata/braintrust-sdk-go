@@ -155,6 +155,12 @@ type Eval[I, R any] struct {
 	// builds.
 	Parallelism int
 
+	// TrialCount is the number of times to run each case. Optional;
+	// [RunOpts.TrialCount] overrides it, and [Case.TrialCount] overrides both.
+	// It is how an eval sets a default for playground runs, whose RunOpts the
+	// remote eval runner builds.
+	TrialCount int
+
 	// evaluator holds the infrastructure (session, tracer, API client)
 	// needed to run the eval. Set by NewEval / braintrust.NewEval.
 	evaluator *Evaluator[I, R]
@@ -207,6 +213,10 @@ type RunOpts[I, R any] struct {
 	// Parallelism is the number of goroutines. Defaults to [Eval.Parallelism],
 	// then 1.
 	Parallelism int
+
+	// TrialCount is the number of times to run each case. Defaults to
+	// [Eval.TrialCount], then 1. [Case.TrialCount] overrides it for one case.
+	TrialCount int
 
 	// Quiet suppresses result output (default: false).
 	Quiet bool
@@ -263,6 +273,11 @@ func mergeOpts[I, R any](ev *Eval[I, R], ro RunOpts[I, R]) (Opts[I, R], error) {
 		parallelism = ev.Parallelism
 	}
 
+	trialCount := ro.TrialCount
+	if trialCount == 0 {
+		trialCount = ev.TrialCount
+	}
+
 	// Resolved here so a declared default reaches the task on every path -- a
 	// local run, the CLI, or a playground request that omits the value.
 	parameters, err := ev.ParameterSchema.Resolve(ro.Parameters)
@@ -281,6 +296,7 @@ func mergeOpts[I, R any](ev *Eval[I, R], ro RunOpts[I, R]) (Opts[I, R], error) {
 		Metadata:    ro.Metadata,
 		Update:      ro.Update,
 		Parallelism: parallelism,
+		TrialCount:  trialCount,
 		Quiet:       ro.Quiet,
 		Hooks:       ro.Hooks,
 		SpanParent:  ro.SpanParent,

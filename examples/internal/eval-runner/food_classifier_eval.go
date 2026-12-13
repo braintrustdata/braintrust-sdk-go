@@ -80,8 +80,10 @@ func foodClassifier() *eval.Eval[string, string] {
 		ProjectName: "go-sdk-examples",
 
 		// Playground runs build their own RunOpts, so the definition is where
-		// an eval sets how many cases run at once.
+		// an eval sets how many cases run at once and how many times each case
+		// runs. A case's own TrialCount overrides the default.
 		Parallelism: 4,
+		TrialCount:  2,
 		Dataset: eval.NewDataset([]eval.Case[string, string]{
 			{Input: "A crisp red apple", Expected: "fruit"},
 			{Input: "Fresh banana", Expected: "fruit"},

@@ -341,10 +341,15 @@ func (r *registeredEvalImpl[I, R]) resolveDataset(ctx context.Context, cfg *eval
 // fields decode by name, but "_xact_id" never matches Case.XactID by itself.
 // The playground's "Run N rows" sends rows copied from a dataset with that
 // field and an origin pointing back at the dataset.
+//
+// A row's trial count decodes by name too when it is spelled "trialCount", as
+// in the TypeScript SDK. "trial_count", the Python spelling, needs its own
+// field.
 type inlineRow[I, R any] struct {
 	eval.Case[I, R]
-	XactID string `json:"_xact_id"`
-	Origin *struct {
+	XactID          string `json:"_xact_id"`
+	SnakeTrialCount int    `json:"trial_count"`
+	Origin          *struct {
 		ObjectType string `json:"object_type"`
 		ObjectID   string `json:"object_id"`
 	} `json:"origin"`
@@ -376,6 +381,9 @@ func (r *registeredEvalImpl[I, R]) parseInlineData(raw json.RawMessage, sourceDa
 		c := row.Case
 		if row.XactID != "" {
 			c.XactID = row.XactID
+		}
+		if c.TrialCount == 0 {
+			c.TrialCount = row.SnakeTrialCount
 		}
 		if datasetID == "" && row.Origin != nil && row.Origin.ObjectType == "dataset" {
 			datasetID = row.Origin.ObjectID
