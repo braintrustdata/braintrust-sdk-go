@@ -745,3 +745,18 @@ func TestParseInlineData_AcceptsBothXactIDSpellings(t *testing.T) {
 		})
 	}
 }
+
+// A caller that sends rows inline sets trials on each row. The TypeScript SDK
+// spells the field "trialCount" and the Python SDK spells it "trial_count".
+func TestParseInlineData_AcceptsBothTrialCountSpellings(t *testing.T) {
+	for _, key := range []string{"trialCount", "trial_count"} {
+		t.Run(key, func(t *testing.T) {
+			impl := &registeredEvalImpl[string, string]{}
+			ds, err := impl.parseInlineData(json.RawMessage(`[{"input":"apple","`+key+`":3}]`), "")
+			require.NoError(t, err)
+			c, err := ds.Next()
+			require.NoError(t, err)
+			assert.Equal(t, 3, c.TrialCount)
+		})
+	}
+}

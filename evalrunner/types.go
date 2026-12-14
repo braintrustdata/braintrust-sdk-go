@@ -21,6 +21,10 @@ type EvalRequest struct {
 	// ProjectID overrides the project ID (optional).
 	ProjectID string `json:"project_id,omitempty"`
 
+	// TrialCount is the number of times to run each case (optional). It sets
+	// [eval.RunOpts.TrialCount], so a row's own trial count still overrides it.
+	TrialCount int `json:"trial_count,omitempty"`
+
 	// Parameters holds the resolved parameter values selected in the playground
 	// (a flat name->value map). Merged over declared defaults and surfaced to the
 	// task via eval.TaskHooks.Parameters.
