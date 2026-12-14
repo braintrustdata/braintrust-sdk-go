@@ -391,6 +391,26 @@ func TestEvalMode_UnknownEvalReportsNotFound(t *testing.T) {
 	assert.Contains(t, payload.Message, "does-not-exist")
 }
 
+func TestEvalMode_ReadsLargeRequestFromFile(t *testing.T) {
+	bt := startFakeBT(t)
+	path := filepath.Join(t.TempDir(), "request.json")
+	body := `{"name":"file-eval","data":{"data":[{"input":"` + strings.Repeat("x", 300*1024) + `"}]}}`
+	require.NoError(t, os.WriteFile(path, []byte(body), 0o600))
+
+	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_DEV_MODE":         "eval",
+		"BT_EVAL_DEV_REQUEST_FILE": path,
+		"BT_EVAL_DEV_REQUEST_JSON": `{"name":"stale-eval","data":{"data":[]}}`,
+		"BT_EVAL_SSE_SOCK":         bt.sockPath,
+	})
+	require.NoError(t, Run(context.Background(), r))
+
+	var payload errorEvent
+	require.NoError(t, json.Unmarshal([]byte(firstFrame(t, bt.collected(t), "error").data), &payload))
+	assert.Equal(t, 404, payload.Status)
+	assert.Equal(t, `evaluator "file-eval" not found`, payload.Message)
+}
+
 func TestEvalMode_MalformedRequestReportsBadRequest(t *testing.T) {
 	bt := startFakeBT(t)
 

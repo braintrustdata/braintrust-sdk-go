@@ -19,7 +19,7 @@ const (
 	ModeList Mode = "list"
 
 	// ModeEval means bt wants one specific eval run, described by
-	// BT_EVAL_DEV_REQUEST_JSON, with results streamed back over the socket.
+	// the request file or legacy JSON environment variable, with results streamed over the socket.
 	ModeEval Mode = "eval"
 
 	// ModeBatch is `bt eval <target>` without the dev server: run every
@@ -40,7 +40,9 @@ const (
 type env struct {
 	// DevMode is BT_EVAL_DEV_MODE: "list", "eval", or empty.
 	DevMode string
-	// RequestJSON is BT_EVAL_DEV_REQUEST_JSON: the browser's entire POST body.
+	// RequestFile is BT_EVAL_DEV_REQUEST_FILE: the path to the request JSON.
+	RequestFile string
+	// RequestJSON is the legacy BT_EVAL_DEV_REQUEST_JSON transport.
 	RequestJSON string
 
 	// SSESock is BT_EVAL_SSE_SOCK, a unix socket path. bt always sets this when
@@ -66,6 +68,7 @@ func readEnv(lookup func(string) string) env {
 	return env{
 		DevMode:            lookup("BT_EVAL_DEV_MODE"),
 		RequestJSON:        lookup("BT_EVAL_DEV_REQUEST_JSON"),
+		RequestFile:        lookup("BT_EVAL_DEV_REQUEST_FILE"),
 		SSESock:            lookup("BT_EVAL_SSE_SOCK"),
 		SSEAddr:            lookup("BT_EVAL_SSE_ADDR"),
 		List:               envFlag(lookup, "BT_EVAL_LIST"),
