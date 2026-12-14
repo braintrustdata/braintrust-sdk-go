@@ -394,21 +394,40 @@ func TestEvalMode_UnknownEvalReportsNotFound(t *testing.T) {
 func TestEvalMode_ReadsLargeRequestFromFile(t *testing.T) {
 	bt := startFakeBT(t)
 	path := filepath.Join(t.TempDir(), "request.json")
-	body := `{"name":"file-eval","data":{"data":[{"input":"` + strings.Repeat("x", 300*1024) + `"}]}}`
+	input := strings.Repeat("x", 300*1024)
+	body := `{"name":"file-eval","data":{"data":[{"input":"` + input + `"}]}}`
 	require.NoError(t, os.WriteFile(path, []byte(body), 0o600))
 
 	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_NO_SEND_LOGS":     "1",
 		"BT_EVAL_DEV_MODE":         "eval",
 		"BT_EVAL_DEV_REQUEST_FILE": path,
 		"BT_EVAL_DEV_REQUEST_JSON": `{"name":"stale-eval","data":{"data":[]}}`,
 		"BT_EVAL_SSE_SOCK":         bt.sockPath,
 	})
-	require.NoError(t, Run(context.Background(), r))
+	r.newSession = refuseSession(t)
+	var received string
+	RegisterEval(r, &eval.Eval[string, string]{
+		Name:        "file-eval",
+		ProjectName: "test-project",
+		Task: eval.T(func(_ context.Context, value string) (string, error) {
+			received = value
+			return "ok", nil
+		}),
+		Scorers: []eval.Scorer[string, string]{
+			eval.NewScorer("ran", func(context.Context, eval.TaskResult[string, string]) (eval.Scores, error) {
+				return eval.S(1), nil
+			}),
+		},
+	})
 
-	var payload errorEvent
-	require.NoError(t, json.Unmarshal([]byte(firstFrame(t, bt.collected(t), "error").data), &payload))
-	assert.Equal(t, 404, payload.Status)
-	assert.Equal(t, `evaluator "file-eval" not found`, payload.Message)
+	require.NoError(t, Run(context.Background(), r))
+	assert.Equal(t, 0, r.exitCode())
+	assert.True(t, received == input, "task received %d of %d bytes or different content", len(received), len(input))
+	names := eventNames(bt.collected(t))
+	require.NotEmpty(t, names)
+	assert.NotContains(t, names, "error")
+	assert.Equal(t, "summary", names[len(names)-1])
 }
 
 func TestEvalMode_MalformedRequestReportsBadRequest(t *testing.T) {
