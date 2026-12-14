@@ -203,6 +203,7 @@ func (r *registeredEvalImpl[I, R]) run(ctx context.Context, cfg *evalRunConfig) 
 		ProjectID:   req.ProjectID,
 		ProjectName: r.projectName(),
 		Update:      true,
+		TrialCount:  req.TrialCount,
 		Quiet:       true,
 		Hooks: &evalhooks.Hooks{
 			OnCaseComplete:    onComplete,
