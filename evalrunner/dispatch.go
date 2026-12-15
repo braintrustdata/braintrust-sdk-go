@@ -4,11 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"os"
 	"sync"
 )
 
-// runEval handles one playground request: the eval to run, its data and its
-// parameter values all arrive in BT_EVAL_DEV_REQUEST_JSON.
+// runEval handles one playground request.
 //
 // Errors that the playground should see are reported as `error` frames rather
 // than returned, because a returned error would exit non-zero and make bt
@@ -19,13 +19,20 @@ func (r *Runner) runEval(ctx context.Context) error {
 	// side, so this must always run.
 	defer func() { _ = sink.Close() }()
 
-	if r.env.RequestJSON == "" {
+	body := []byte(r.env.RequestJSON)
+	if r.env.RequestFile != "" {
+		var err error
+		body, err = os.ReadFile(r.env.RequestFile)
+		if err != nil {
+			return r.reportError(sink, 500, fmt.Errorf("could not read eval request file: %w", err))
+		}
+	} else if len(body) == 0 {
 		return r.reportError(sink, 400, fmt.Errorf("BT_EVAL_DEV_REQUEST_JSON is not set"))
 	}
 
 	var req EvalRequest
-	if err := json.Unmarshal([]byte(r.env.RequestJSON), &req); err != nil {
-		return r.reportError(sink, 400, fmt.Errorf("invalid BT_EVAL_DEV_REQUEST_JSON: %w", err))
+	if err := json.Unmarshal(body, &req); err != nil {
+		return r.reportError(sink, 400, fmt.Errorf("invalid eval request JSON: %w", err))
 	}
 	if req.Name == "" {
 		return r.reportError(sink, 400, fmt.Errorf("request is missing the eval name"))
