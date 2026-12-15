@@ -6,8 +6,8 @@ toolchain go1.27.3
 
 require (
 	github.com/a2aproject/a2a-go v0.3.15
-	github.com/braintrustdata/braintrust-sdk-go v0.24.0
-	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/a2a v0.24.0
+	github.com/braintrustdata/braintrust-sdk-go v0.24.1
+	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/a2a v0.24.1
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/sdk v1.47.0
 )
