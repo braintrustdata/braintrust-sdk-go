@@ -2,6 +2,7 @@ package eval
 
 import (
 	"context"
+	"encoding/json"
 	"io"
 	"testing"
 
@@ -266,4 +267,33 @@ func TestDatasetAPI_PopulatesDatasetFields(t *testing.T) {
 
 	t.Logf("Dataset record fields: ID=%s, XactID=%s, Created=%s",
 		testCase.ID, testCase.XactID, testCase.Created)
+}
+
+// TestDataset_SkipsEventThatFailsToDecode checks that an event that cannot be
+// decoded is reported once and the iterator moves on to the next event, so a
+// caller that keeps iterating after an error reaches the end of the dataset.
+func TestDataset_SkipsEventThatFailsToDecode(t *testing.T) {
+	t.Parallel()
+
+	it := &datasetIterator[testDatasetInput, testDatasetOutput]{
+		dataset: &dataset{
+			events: []json.RawMessage{
+				json.RawMessage(`{"input": "not an object", "expected": {"answer": "a"}}`),
+				json.RawMessage(`{"input": {"question": "q2"}, "expected": {"answer": "b"}}`),
+			},
+			exhausted: true,
+		},
+	}
+
+	_, err := it.Next()
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "failed to unmarshal event")
+
+	c, err := it.Next()
+	require.NoError(t, err)
+	assert.Equal(t, "q2", c.Input.Question)
+	assert.Equal(t, "b", c.Expected.Answer)
+
+	_, err = it.Next()
+	assert.Equal(t, io.EOF, err)
 }
