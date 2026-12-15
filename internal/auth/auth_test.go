@@ -2,10 +2,12 @@ package auth
 
 import (
 	"context"
+	"math"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -455,4 +457,20 @@ func TestSession_APIInfo_ServerOverridesConfig(t *testing.T) {
 	// After login, should use server APIURL
 	apiInfoAfter := session.APIInfo()
 	assert.Equal(t, "https://api-from-server.example.com", apiInfoAfter.APIURL)
+}
+
+// TestLoginBackoff checks the retry delay doubles from 10ms and stays capped
+// at 10s, including for attempt counts large enough to overflow a Duration.
+func TestLoginBackoff(t *testing.T) {
+	t.Parallel()
+
+	assert.Equal(t, 10*time.Millisecond, loginBackoff(0))
+	assert.Equal(t, 20*time.Millisecond, loginBackoff(1))
+	assert.Equal(t, 5120*time.Millisecond, loginBackoff(9))
+	assert.Equal(t, 10*time.Second, loginBackoff(10))
+	assert.Equal(t, 10*time.Second, loginBackoff(11))
+
+	for _, attempt := range []int{40, 41, 64, 1000, math.MaxInt32} {
+		assert.Equal(t, 10*time.Second, loginBackoff(attempt), "attempt %d", attempt)
+	}
 }

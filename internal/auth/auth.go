@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"math"
 	"strings"
 	"time"
 
@@ -227,6 +226,25 @@ func isRetryableError(err error) bool {
 	return true
 }
 
+// loginBackoff returns the delay before retry number attempt (0-based):
+// 10ms * 2^attempt, capped at 10 seconds. The comparison is made before the
+// conversion to a time.Duration, because the retry loop has no attempt limit
+// and a large attempt would overflow the Duration and give a negative delay.
+func loginBackoff(attempt int) time.Duration {
+	const (
+		base     = 10 * time.Millisecond
+		maxDelay = 10 * time.Second
+	)
+	if attempt < 0 {
+		attempt = 0
+	}
+	// base << 10 is already 10.24s, so the cap is reached by then.
+	if attempt >= 10 {
+		return maxDelay
+	}
+	return min(base<<uint(attempt), maxDelay)
+}
+
 // loginUntilSuccess attempts to login with exponential backoff retry.
 // It retries indefinitely on 5xx errors and network errors, but returns immediately on 4xx errors.
 // Backoff starts at 10ms and doubles each attempt, capped at 10 seconds.
@@ -248,12 +266,7 @@ func loginUntilSuccess(ctx context.Context, client *https.Client, orgName string
 			return nil, err
 		}
 
-		// Calculate exponential backoff: 10ms * 2^attempt, capped at 10 seconds
-		delay := time.Duration(10*math.Pow(2, float64(attempt))) * time.Millisecond
-		maxDelay := 10 * time.Second
-		if delay > maxDelay {
-			delay = maxDelay
-		}
+		delay := loginBackoff(attempt)
 
 		// Sleep with context cancellation
 		timer := time.NewTimer(delay)
