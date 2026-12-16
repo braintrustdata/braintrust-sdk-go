@@ -8,6 +8,15 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestEvalRequestPreservesExperimentDetails(t *testing.T) {
+	input := `{"name":"test-eval","data":{"data":[]},"metadata":{"run":1},"tags":["test-tag"],"repo_info":{"branch":"test-branch","dirty":true}}`
+	var request EvalRequest
+	require.NoError(t, json.Unmarshal([]byte(input), &request))
+	encoded, err := json.Marshal(request)
+	require.NoError(t, err)
+	assert.JSONEq(t, input, string(encoded))
+}
+
 // bt deserializes our `summary` frame into a strict camelCase struct with no
 // snake_case aliases, and DROPS THE EVENT SILENTLY if it does not fit --
 // there is no error logged anywhere in bt, and the run just reports

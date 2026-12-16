@@ -228,7 +228,7 @@ func (w *WorkflowEval[I, R]) Start(ctx context.Context, opts WorkflowStartOpts[I
 		if project == "" {
 			project = w.evaluator.defaultProjectName
 		}
-		experiment, err := registerExperiment(ctx, w.evaluator.api, name, project, opts.ProjectID, opts.Tags, opts.Metadata, false, opts.Dataset)
+		experiment, err := registerExperiment(ctx, w.evaluator.api, name, project, opts.ProjectID, opts.Tags, opts.Metadata, nil, false, opts.Dataset)
 		if err != nil {
 			return nil, err
 		}

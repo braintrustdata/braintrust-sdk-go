@@ -6,6 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"net"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"strings"
@@ -228,6 +230,52 @@ func TestEvalMode_StreamsTheFullProtocol(t *testing.T) {
 	// Nothing may reach stdout in eval mode: bt parses the /list manifest from
 	// it, and a stray JSON line would be misread as a manifest.
 	assert.Empty(t, stdout.String(), "eval mode must keep stdout clean")
+}
+
+func TestEvalMode_RegistersExperimentDetails(t *testing.T) {
+	// A cassette for these new request fields cannot be recorded without live
+	// credentials, so capture registration with a local API server.
+	var body map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		switch {
+		case r.URL.Path == "/v1/experiment":
+			decoder := json.NewDecoder(r.Body)
+			decoder.UseNumber()
+			if err := decoder.Decode(&body); err != nil {
+				t.Error(err)
+			}
+			_, _ = w.Write([]byte(`{"id":"test-exp","name":"test-eval","project_id":"test-project"}`))
+		case strings.Contains(r.URL.Path, "/project"):
+			_, _ = w.Write([]byte(`{"id":"test-project","name":"test-project"}`))
+		default:
+			_, _ = w.Write([]byte(`{"org_info":[{"id":"test-org-id","name":"test-org"}]}`))
+		}
+	}))
+	defer server.Close()
+	bt := startFakeBT(t)
+	r, _ := newTestRunner(t, map[string]string{
+		"BT_EVAL_DEV_MODE":         "eval",
+		"BT_EVAL_DEV_REQUEST_JSON": `{"name":"food-classifier","project_id":"test-project","data":{"data":[{"input":"apple","expected":"fruit"}]},"metadata":{"run":9007199254740993},"tags":["test-tag"],"repo_info":{"branch":"test-branch","dirty":true}}`,
+		"BT_EVAL_SSE_SOCK":         bt.sockPath,
+	})
+	r.tracerProvider = sdktrace.NewTracerProvider()
+	r.newSession = func(ctx context.Context) (*session, error) {
+		transport := https.NewClient("test-key", server.URL, logger.Discard())
+		s, err := auth.NewSession(ctx, auth.Options{APIKey: "test-key", AppURL: server.URL, APIURL: server.URL, Client: transport})
+		if err != nil {
+			return nil, err
+		}
+		return &session{session: s, api: https.NewGenerated(transport)}, nil
+	}
+	registerFoodClassifier(r)
+	require.NoError(t, Run(context.Background(), r))
+	frames := bt.collected(t)
+	assert.NotContains(t, eventNames(frames), "error")
+	assert.Contains(t, eventNames(frames), "summary")
+	assert.Equal(t, map[string]any{"run": json.Number("9007199254740993")}, body["metadata"])
+	assert.Equal(t, []any{"test-tag"}, body["tags"])
+	assert.Equal(t, map[string]any{"branch": "test-branch", "dirty": true}, body["repo_info"])
 }
 
 func TestEvalMode_SummaryCarriesAveragedScores(t *testing.T) {

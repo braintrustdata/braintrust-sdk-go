@@ -62,6 +62,16 @@ cd examples
 bt eval --dev ./internal/eval-runner
 ```
 
+A client can include experiment details in a remote request:
+
+```bash
+curl -X POST http://localhost:8300/eval \
+  -H "x-bt-auth-token: $BRAINTRUST_API_KEY" \
+  -H "x-bt-org-name: $BRAINTRUST_ORG_NAME" \
+  -H 'Content-Type: application/json' \
+  -d '{"name":"food-classifier","data":{"data":[{"input":"apple","expected":"fruit"}]},"metadata":{"source":"test-run"},"tags":["test-tag"],"repo_info":{"branch":"test-branch","commit":"fake-commit","dirty":true}}'
+```
+
 `bt` infers Go from `food_classifier_eval.go` — it discovers Go evals by the `*_eval.go` suffix, the
 same convention Go itself uses for `_test.go`. If your evals live in a package with no such file,
 say `--language go` explicitly.
