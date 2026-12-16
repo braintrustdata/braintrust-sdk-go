@@ -5,8 +5,8 @@ go 1.26.0
 toolchain go1.27.3
 
 require (
-	github.com/braintrustdata/braintrust-sdk-go v0.24.1
-	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/langchaingo v0.24.1
+	github.com/braintrustdata/braintrust-sdk-go v0.25.0
+	github.com/braintrustdata/braintrust-sdk-go/trace/contrib/langchaingo v0.25.0
 	github.com/tmc/langchaingo v0.1.14
 	go.opentelemetry.io/otel v1.47.0
 	go.opentelemetry.io/otel/sdk v1.47.0
