@@ -80,14 +80,15 @@ type Opts[I, R any] struct {
 	Classifiers []Classifier[I, R]
 
 	// Optional
-	ProjectName string   // Project name (uses default from config if not specified)
-	ProjectID   string   // Project ID; when set, takes precedence over ProjectName and skips project creation
-	Tags        []string // Tags to apply to the experiment
-	Metadata    Metadata // Metadata to attach to the experiment
-	Update      bool     // If true, append to existing experiment (default: false)
-	Parallelism int      // Number of goroutines (default: 1)
-	TrialCount  int      // Number of times to run each case (default: 1)
-	Quiet       bool     // Suppress result output (default: false)
+	ProjectName string            // Project name (uses default from config if not specified)
+	ProjectID   string            // Project ID; when set, takes precedence over ProjectName and skips project creation
+	Tags        []string          // Tags to apply to the experiment
+	Metadata    Metadata          // Metadata to attach to the experiment
+	RepoInfo    *openapi.RepoInfo // Repository state to attach to the experiment
+	Update      bool              // If true, append to existing experiment (default: false)
+	Parallelism int               // Number of goroutines (default: 1)
+	TrialCount  int               // Number of times to run each case (default: 1)
+	Quiet       bool              // Suppress result output (default: false)
 
 	// Hooks carries in-flight run callbacks. Its type lives under internal/, so
 	// only this module can populate it: the remote eval runner needs them, and
@@ -207,6 +208,9 @@ type RunOpts[I, R any] struct {
 	// Metadata to attach to the experiment.
 	Metadata Metadata
 
+	// RepoInfo explicitly sets the repository state associated with the experiment.
+	RepoInfo *openapi.RepoInfo
+
 	// Update appends to an existing experiment when true (default: false).
 	Update bool
 
@@ -294,6 +298,7 @@ func mergeOpts[I, R any](ev *Eval[I, R], ro RunOpts[I, R]) (Opts[I, R], error) {
 		ProjectName: projectName,
 		Tags:        ro.Tags,
 		Metadata:    ro.Metadata,
+		RepoInfo:    ro.RepoInfo,
 		Update:      ro.Update,
 		Parallelism: parallelism,
 		TrialCount:  trialCount,
@@ -564,7 +569,7 @@ func newEvalOpts[I, R any](ctx context.Context, s *auth.Session, tp *trace.Trace
 	if !opts.NoSendLogs {
 		// Register/get experiment. registerExperiment validates that it has either a
 		// project ID or a non-empty project name.
-		exp, err := registerExperiment(ctx, apiClient, opts.Experiment, projectName, opts.ProjectID, opts.Tags, opts.Metadata, opts.Update, opts.Dataset)
+		exp, err := registerExperiment(ctx, apiClient, opts.Experiment, projectName, opts.ProjectID, opts.Tags, opts.Metadata, opts.RepoInfo, opts.Update, opts.Dataset)
 		if err != nil {
 			return nil, fmt.Errorf("failed to register experiment: %w", err)
 		}

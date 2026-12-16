@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
+	"github.com/braintrustdata/braintrust-sdk-go/openapi"
 )
 
 // EvalRequest is the request body for POST /eval.
@@ -17,6 +18,11 @@ type EvalRequest struct {
 
 	// ExperimentName overrides the experiment name (optional).
 	ExperimentName string `json:"experiment_name,omitempty"`
+
+	// Metadata, Tags, and RepoInfo describe the created experiment.
+	Metadata eval.Metadata     `json:"metadata,omitempty"`
+	Tags     []string          `json:"tags,omitempty"`
+	RepoInfo *openapi.RepoInfo `json:"repo_info,omitempty"`
 
 	// ProjectID overrides the project ID (optional).
 	ProjectID string `json:"project_id,omitempty"`

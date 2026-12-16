@@ -36,7 +36,7 @@ type experimentInfo struct {
 // used as-is; otherwise the project is created (or fetched) by name, which
 // requires create permission. The Braintrust playground supplies an ID
 // precisely so that a caller's token does not need that permission.
-func registerExperiment(ctx context.Context, apiClient *openapi.Client, name string, projectName string, projectID string, tags []string, metadata map[string]interface{}, update bool, dataset datasetInfo) (*experimentInfo, error) {
+func registerExperiment(ctx context.Context, apiClient *openapi.Client, name string, projectName string, projectID string, tags []string, metadata map[string]interface{}, repoInfo *openapi.RepoInfo, update bool, dataset datasetInfo) (*experimentInfo, error) {
 	if name == "" {
 		return nil, fmt.Errorf("experiment name is required")
 	}
@@ -63,7 +63,10 @@ func registerExperiment(ctx context.Context, apiClient *openapi.Client, name str
 
 	// Encode SDK metadata directly to retain arbitrary JSON numbers and the
 	// existing omission semantics (notably ensure_new when updating).
-	body, err := json.Marshal(experiments.CreateParams{
+	body, err := json.Marshal(struct {
+		experiments.CreateParams
+		RepoInfo *openapi.RepoInfo `json:"repo_info,omitempty"`
+	}{CreateParams: experiments.CreateParams{
 		ProjectID:      projectID,
 		Name:           name,
 		EnsureNew:      !update,
@@ -71,7 +74,7 @@ func registerExperiment(ctx context.Context, apiClient *openapi.Client, name str
 		Metadata:       metadata,
 		DatasetID:      datasetID,
 		DatasetVersion: datasetVersion,
-	})
+	}, RepoInfo: repoInfo})
 	if err != nil {
 		return nil, fmt.Errorf("failed to encode experiment: %w", err)
 	}
