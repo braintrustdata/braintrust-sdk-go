@@ -1,11 +1,11 @@
 package evalrunner
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 
 	"github.com/braintrustdata/braintrust-sdk-go/eval"
-	"github.com/braintrustdata/braintrust-sdk-go/openapi"
 )
 
 // EvalRequest is the request body for POST /eval.
@@ -20,9 +20,9 @@ type EvalRequest struct {
 	ExperimentName string `json:"experiment_name,omitempty"`
 
 	// Metadata, Tags, and RepoInfo describe the created experiment.
-	Metadata eval.Metadata     `json:"metadata,omitempty"`
-	Tags     []string          `json:"tags,omitempty"`
-	RepoInfo *openapi.RepoInfo `json:"repo_info,omitempty"`
+	Metadata eval.Metadata  `json:"metadata,omitempty"`
+	Tags     []string       `json:"tags,omitempty"`
+	RepoInfo *eval.RepoInfo `json:"repo_info,omitempty"`
 
 	// ProjectID overrides the project ID (optional).
 	ProjectID string `json:"project_id,omitempty"`
@@ -42,6 +42,25 @@ type EvalRequest struct {
 	// Scores are Braintrust functions the user added as scorers in the
 	// playground. They run alongside the eval's own scorers.
 	Scores []RemoteScore `json:"scores,omitempty"`
+}
+
+// UnmarshalJSON preserves metadata numbers without changing parameter decoding.
+func (r *EvalRequest) UnmarshalJSON(data []byte) error {
+	type requestAlias EvalRequest
+	var decoded struct {
+		*requestAlias
+		Metadata json.RawMessage `json:"metadata"`
+	}
+	decoded.requestAlias = (*requestAlias)(r)
+	if err := json.Unmarshal(data, &decoded); err != nil {
+		return err
+	}
+	if len(decoded.Metadata) == 0 {
+		return nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(decoded.Metadata))
+	decoder.UseNumber()
+	return decoder.Decode(&r.Metadata)
 }
 
 // RemoteScore is a scorer selected in the playground.

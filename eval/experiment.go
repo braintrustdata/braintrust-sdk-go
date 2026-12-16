@@ -17,6 +17,19 @@ type datasetInfo interface {
 	Version() string
 }
 
+// RepoInfo describes the repository state associated with an experiment.
+type RepoInfo struct {
+	Commit        *string `json:"commit,omitempty"`
+	Branch        *string `json:"branch,omitempty"`
+	Tag           *string `json:"tag,omitempty"`
+	Dirty         *bool   `json:"dirty,omitempty"`
+	AuthorName    *string `json:"author_name,omitempty"`
+	AuthorEmail   *string `json:"author_email,omitempty"`
+	CommitMessage *string `json:"commit_message,omitempty"`
+	CommitTime    *string `json:"commit_time,omitempty"`
+	GitDiff       *string `json:"git_diff,omitempty"`
+}
+
 // projectRef decodes only the project fields used by evals.
 type projectRef struct {
 	ID   string `json:"id"`
@@ -36,7 +49,7 @@ type experimentInfo struct {
 // used as-is; otherwise the project is created (or fetched) by name, which
 // requires create permission. The Braintrust playground supplies an ID
 // precisely so that a caller's token does not need that permission.
-func registerExperiment(ctx context.Context, apiClient *openapi.Client, name string, projectName string, projectID string, tags []string, metadata map[string]interface{}, repoInfo *openapi.RepoInfo, update bool, dataset datasetInfo) (*experimentInfo, error) {
+func registerExperiment(ctx context.Context, apiClient *openapi.Client, name string, projectName string, projectID string, tags []string, metadata map[string]interface{}, repoInfo *RepoInfo, update bool, dataset datasetInfo) (*experimentInfo, error) {
 	if name == "" {
 		return nil, fmt.Errorf("experiment name is required")
 	}
@@ -65,7 +78,7 @@ func registerExperiment(ctx context.Context, apiClient *openapi.Client, name str
 	// existing omission semantics (notably ensure_new when updating).
 	body, err := json.Marshal(struct {
 		experiments.CreateParams
-		RepoInfo *openapi.RepoInfo `json:"repo_info,omitempty"`
+		RepoInfo *RepoInfo `json:"repo_info,omitempty"`
 	}{CreateParams: experiments.CreateParams{
 		ProjectID:      projectID,
 		Name:           name,

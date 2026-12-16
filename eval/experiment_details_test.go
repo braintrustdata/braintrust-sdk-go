@@ -25,7 +25,7 @@ func TestRegisterExperimentSendsRepoInfo(t *testing.T) {
 	defer server.Close()
 	client, err := openapi.NewClient(server.URL)
 	require.NoError(t, err)
-	var repo openapi.RepoInfo
+	var repo RepoInfo
 	require.NoError(t, json.Unmarshal([]byte(`{"branch":"test-branch","dirty":true}`), &repo))
 	_, err = registerExperiment(context.Background(), client, "test", "", "test-project", []string{"test-tag"}, Metadata{"run": 1}, &repo, false, NewDataset([]Case[string, string]{}))
 	require.NoError(t, err)

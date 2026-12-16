@@ -240,7 +240,9 @@ func TestEvalMode_RegistersExperimentDetails(t *testing.T) {
 		w.Header().Set("Content-Type", "application/json")
 		switch {
 		case r.URL.Path == "/v1/experiment":
-			if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			decoder := json.NewDecoder(r.Body)
+			decoder.UseNumber()
+			if err := decoder.Decode(&body); err != nil {
 				t.Error(err)
 			}
 			_, _ = w.Write([]byte(`{"id":"test-exp","name":"test-eval","project_id":"test-project"}`))
@@ -254,7 +256,7 @@ func TestEvalMode_RegistersExperimentDetails(t *testing.T) {
 	bt := startFakeBT(t)
 	r, _ := newTestRunner(t, map[string]string{
 		"BT_EVAL_DEV_MODE":         "eval",
-		"BT_EVAL_DEV_REQUEST_JSON": `{"name":"food-classifier","project_id":"test-project","data":{"data":[{"input":"apple","expected":"fruit"}]},"metadata":{"run":1},"tags":["test-tag"],"repo_info":{"branch":"test-branch","dirty":true}}`,
+		"BT_EVAL_DEV_REQUEST_JSON": `{"name":"food-classifier","project_id":"test-project","data":{"data":[{"input":"apple","expected":"fruit"}]},"metadata":{"run":9007199254740993},"tags":["test-tag"],"repo_info":{"branch":"test-branch","dirty":true}}`,
 		"BT_EVAL_SSE_SOCK":         bt.sockPath,
 	})
 	r.tracerProvider = sdktrace.NewTracerProvider()
@@ -271,7 +273,7 @@ func TestEvalMode_RegistersExperimentDetails(t *testing.T) {
 	frames := bt.collected(t)
 	assert.NotContains(t, eventNames(frames), "error")
 	assert.Contains(t, eventNames(frames), "summary")
-	assert.Equal(t, map[string]any{"run": float64(1)}, body["metadata"])
+	assert.Equal(t, map[string]any{"run": json.Number("9007199254740993")}, body["metadata"])
 	assert.Equal(t, []any{"test-tag"}, body["tags"])
 	assert.Equal(t, map[string]any{"branch": "test-branch", "dirty": true}, body["repo_info"])
 }
