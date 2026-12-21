@@ -1,7 +1,7 @@
 // Auto-instrumentation example using Orchestrion.
 //
 // This example demonstrates automatic tracing injection for all supported LLM providers:
-//   - OpenAI (openai-go official SDK)
+//   - OpenAI (openai-go v3 and v4)
 //   - Anthropic (anthropic-sdk-go v2)
 //   - sashabaranov/go-openai
 //   - LangChainGo (OpenAI provider)
@@ -35,7 +35,8 @@ import (
 	"github.com/firebase/genkit/go/ai"
 	"github.com/firebase/genkit/go/genkit"
 	"github.com/firebase/genkit/go/plugins/googlegenai"
-	"github.com/openai/openai-go"
+	openaiv3 "github.com/openai/openai-go/v3"
+	openaiv4 "github.com/openai/openai-go/v4"
 	sashabaranov "github.com/sashabaranov/go-openai"
 	"github.com/tmc/langchaingo/llms"
 	langchainopenai "github.com/tmc/langchaingo/llms/openai"
@@ -80,8 +81,9 @@ func main() {
 	fmt.Println()
 
 	// 1. OpenAI (openai-go) - NO middleware added
-	fmt.Println("1. OpenAI (openai-go)...")
-	runOpenAI(ctx)
+	fmt.Println("1. OpenAI (openai-go v3 and v4)...")
+	runOpenAIV3(ctx)
+	runOpenAIV4(ctx)
 
 	// 2. Anthropic - NO middleware added
 	fmt.Println("2. Anthropic (anthropic-sdk-go v2)...")
@@ -116,24 +118,44 @@ func main() {
 	fmt.Printf("View trace: %s\n", bt.Permalink(rootSpan))
 }
 
-func runOpenAI(ctx context.Context) {
-	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai")
+func runOpenAIV3(ctx context.Context) {
+	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai-v3")
 	defer span.End()
 
 	// NO middleware - Orchestrion injects it
-	client := openai.NewClient()
+	client := openaiv3.NewClient()
 
-	resp, err := client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
-		Messages: []openai.ChatCompletionMessageParamUnion{
-			openai.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
+	resp, err := client.Chat.Completions.New(ctx, openaiv3.ChatCompletionNewParams{
+		Messages: []openaiv3.ChatCompletionMessageParamUnion{
+			openaiv3.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
 		},
-		Model: openai.ChatModelGPT4oMini,
+		Model: openaiv3.ChatModelGPT4oMini,
 	})
 	if err != nil {
-		log.Printf("   OpenAI error: %v", err)
+		log.Printf("   OpenAI v3 error: %v", err)
 		return
 	}
-	fmt.Printf("   Response: %s\n", resp.Choices[0].Message.Content)
+	fmt.Printf("   OpenAI v3 response: %s\n", resp.Choices[0].Message.Content)
+}
+
+func runOpenAIV4(ctx context.Context) {
+	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai-v4")
+	defer span.End()
+
+	// NO middleware - Orchestrion injects it
+	client := openaiv4.NewClient()
+
+	resp, err := client.Chat.Completions.New(ctx, openaiv4.ChatCompletionNewParams{
+		Messages: []openaiv4.ChatCompletionMessageParamUnion{
+			openaiv4.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
+		},
+		Model: openaiv4.ChatModelGPT4oMini,
+	})
+	if err != nil {
+		log.Printf("   OpenAI v4 error: %v", err)
+		return
+	}
+	fmt.Printf("   OpenAI v4 response: %s\n", resp.Choices[0].Message.Content)
 }
 
 func runAnthropic(ctx context.Context) {

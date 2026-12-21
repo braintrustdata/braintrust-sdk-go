@@ -41,6 +41,8 @@ func TestGenerate(t *testing.T) {
 	expectedAspects := []string{
 		"openai-newclient-middleware",
 		"openai-v2-newclient-middleware",
+		"openai-v3-newclient-middleware",
+		"openai-v4-newclient-middleware",
 		"anthropic-newclient-middleware",
 		"anthropic-v2-newclient-middleware",
 		"sashabaranov-newclientwithconfig-wrap",
