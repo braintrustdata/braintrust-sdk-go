@@ -18,8 +18,6 @@ func main() {
 
 	bt, err := braintrust.New(tp,
 		braintrust.WithProject("go-sdk-span-origin-example"),
-		// Wait for the Braintrust REST login before exporting over OTLP HTTP.
-		braintrust.WithBlockingLogin(true),
 		// Explicit environment values take precedence over ambient detection.
 		braintrust.WithEnvironment("local", "development"),
 	)
