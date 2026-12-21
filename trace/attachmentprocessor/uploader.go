@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/braintrustdata/braintrust-sdk-go/internal/sdkinfo"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
 
@@ -393,6 +394,7 @@ func (u *S3Uploader) resolveOrgID() (string, error) {
 		return "", fmt.Errorf("create login request: %w", err)
 	}
 	req.Header.Set("Authorization", "Bearer "+u.cfg.APIKey)
+	sdkinfo.SetDefaultUserAgent(req)
 
 	resp, err := u.cfg.HTTPClient.Do(req)
 	if err != nil {
@@ -523,6 +525,7 @@ func (u *S3Uploader) doWithRetry(method, reqURL, contentType string, body []byte
 	req.Header.Set("Content-Type", contentType)
 	if auth {
 		req.Header.Set("Authorization", "Bearer "+u.cfg.APIKey)
+		sdkinfo.SetDefaultUserAgent(req)
 	}
 
 	resp, err := u.doRequestWithRetry(req)

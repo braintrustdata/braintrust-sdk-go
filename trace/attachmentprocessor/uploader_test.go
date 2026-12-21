@@ -17,6 +17,8 @@ import (
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
 
+// Use a local server because signed upload URLs expire and VCR cannot replay
+// the live HTTP exchange with object storage to check the wire headers.
 func TestS3UploaderEndToEnd(t *testing.T) {
 	var mu sync.Mutex
 	var uploadedData []byte
@@ -31,21 +33,25 @@ func TestS3UploaderEndToEnd(t *testing.T) {
 
 		switch {
 		case r.URL.Path == "/api/apikey/login":
+			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"org_info":[{"id":"org-123","name":"test-org"}]}`))
 
 		case r.URL.Path == "/attachment" && r.Method == http.MethodPost:
+			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
 			body, _ := io.ReadAll(r.Body)
 			_ = json.Unmarshal(body, &attachmentReqBody)
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"signedUrl":"` + serverURL + `/upload","headers":{"x-custom":"val"}}`))
 
 		case r.URL.Path == "/upload" && r.Method == http.MethodPut:
+			assert.NotContains(t, r.UserAgent(), "braintrust-sdk-go/")
 			uploadedData, _ = io.ReadAll(r.Body)
 			uploadedContentType = r.Header.Get("Content-Type")
 			w.WriteHeader(http.StatusOK)
 
 		case r.URL.Path == "/attachment/status" && r.Method == http.MethodPost:
+			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
 			body, _ := io.ReadAll(r.Body)
 			var req map[string]any
 			_ = json.Unmarshal(body, &req)

@@ -12,6 +12,7 @@ import (
 	"net/url"
 	"time"
 
+	"github.com/braintrustdata/braintrust-sdk-go/internal/sdkinfo"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
 
@@ -161,8 +162,8 @@ func (c *Client) Client() *http.Client {
 
 // Do executes the HTTP request with auth, error checking, and logging.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
-	// Add auth header
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
+	sdkinfo.SetDefaultUserAgent(req)
 
 	// Log request
 	start := time.Now()

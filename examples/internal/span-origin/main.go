@@ -18,6 +18,8 @@ func main() {
 
 	bt, err := braintrust.New(tp,
 		braintrust.WithProject("go-sdk-span-origin-example"),
+		// Wait for the Braintrust REST login before exporting over OTLP HTTP.
+		braintrust.WithBlockingLogin(true),
 		// Explicit environment values take precedence over ambient detection.
 		braintrust.WithEnvironment("local", "development"),
 	)
@@ -25,6 +27,8 @@ func main() {
 		log.Fatal(err)
 	}
 
+	// The SDK-configured HTTP exporter sends a braintrust-sdk-go product
+	// token in User-Agent when ForceFlush uploads this span to Braintrust.
 	// The exported context.span_origin records braintrust.sdk.go and, when
 	// available, its version. Instrumentation comes from this OTel scope.
 	tracer := bt.Tracer("my-app", oteltrace.WithInstrumentationVersion("1.0.0"))
