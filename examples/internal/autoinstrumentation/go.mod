@@ -12,7 +12,6 @@ require (
 	github.com/cloudwego/eino v0.8.4
 	github.com/cloudwego/eino-ext/components/model/openai v0.1.10
 	github.com/firebase/genkit/go v1.5.0
-	github.com/openai/openai-go/v3 v3.111.0
 	github.com/openai/openai-go/v4 v4.15.0
 	github.com/sashabaranov/go-openai v1.41.2
 	github.com/tmc/langchaingo v0.1.14

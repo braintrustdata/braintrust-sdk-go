@@ -35,8 +35,7 @@ import (
 	"github.com/firebase/genkit/go/ai"
 	"github.com/firebase/genkit/go/genkit"
 	"github.com/firebase/genkit/go/plugins/googlegenai"
-	openaiv3 "github.com/openai/openai-go/v3"
-	openaiv4 "github.com/openai/openai-go/v4"
+	"github.com/openai/openai-go/v4"
 	sashabaranov "github.com/sashabaranov/go-openai"
 	"github.com/tmc/langchaingo/llms"
 	langchainopenai "github.com/tmc/langchaingo/llms/openai"
@@ -82,8 +81,7 @@ func main() {
 
 	// 1. OpenAI (openai-go) - NO middleware added
 	fmt.Println("1. OpenAI (openai-go)...")
-	runOpenAIV3(ctx)
-	runOpenAIV4(ctx)
+	runOpenAI(ctx)
 
 	// 2. Anthropic - NO middleware added
 	fmt.Println("2. Anthropic (anthropic-sdk-go v2)...")
@@ -118,44 +116,24 @@ func main() {
 	fmt.Printf("View trace: %s\n", bt.Permalink(rootSpan))
 }
 
-func runOpenAIV3(ctx context.Context) {
-	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai-v3")
+func runOpenAI(ctx context.Context) {
+	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai")
 	defer span.End()
 
 	// NO middleware - Orchestrion injects it
-	client := openaiv3.NewClient()
+	client := openai.NewClient()
 
-	resp, err := client.Chat.Completions.New(ctx, openaiv3.ChatCompletionNewParams{
-		Messages: []openaiv3.ChatCompletionMessageParamUnion{
-			openaiv3.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
+	resp, err := client.Chat.Completions.New(ctx, openai.ChatCompletionNewParams{
+		Messages: []openai.ChatCompletionMessageParamUnion{
+			openai.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
 		},
-		Model: openaiv3.ChatModelGPT4oMini,
+		Model: openai.ChatModelGPT4oMini,
 	})
 	if err != nil {
-		log.Printf("   OpenAI v3 error: %v", err)
+		log.Printf("   OpenAI error: %v", err)
 		return
 	}
-	fmt.Printf("   OpenAI v3 response: %s\n", resp.Choices[0].Message.Content)
-}
-
-func runOpenAIV4(ctx context.Context) {
-	ctx, span := otel.Tracer("autoinstrumentation-example").Start(ctx, "openai-v4")
-	defer span.End()
-
-	// NO middleware - Orchestrion injects it
-	client := openaiv4.NewClient()
-
-	resp, err := client.Chat.Completions.New(ctx, openaiv4.ChatCompletionNewParams{
-		Messages: []openaiv4.ChatCompletionMessageParamUnion{
-			openaiv4.UserMessage("Say 'Hello from OpenAI' in exactly those words."),
-		},
-		Model: openaiv4.ChatModelGPT4oMini,
-	})
-	if err != nil {
-		log.Printf("   OpenAI v4 error: %v", err)
-		return
-	}
-	fmt.Printf("   OpenAI v4 response: %s\n", resp.Choices[0].Message.Content)
+	fmt.Printf("   Response: %s\n", resp.Choices[0].Message.Content)
 }
 
 func runAnthropic(ctx context.Context) {
