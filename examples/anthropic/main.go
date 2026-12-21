@@ -1,4 +1,4 @@
-// This example demonstrates basic Anthropic tracing with Braintrust.
+// This example demonstrates basic Anthropic Go SDK v2 tracing with Braintrust.
 package main
 
 import (
@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/anthropics/anthropic-sdk-go"
-	"github.com/anthropics/anthropic-sdk-go/option"
+	"github.com/anthropics/anthropic-sdk-go/v2"
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/sdk/trace"
 

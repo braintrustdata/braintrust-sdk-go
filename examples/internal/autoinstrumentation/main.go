@@ -2,7 +2,7 @@
 //
 // This example demonstrates automatic tracing injection for all supported LLM providers:
 //   - OpenAI (openai-go official SDK)
-//   - Anthropic
+//   - Anthropic (anthropic-sdk-go v2)
 //   - sashabaranov/go-openai
 //   - LangChainGo (OpenAI provider)
 //   - ADK (with Gemini model)
@@ -28,7 +28,7 @@ import (
 	"log"
 	"os"
 
-	"github.com/anthropics/anthropic-sdk-go"
+	"github.com/anthropics/anthropic-sdk-go/v2"
 	einoopenai "github.com/cloudwego/eino-ext/components/model/openai"
 	"github.com/cloudwego/eino/callbacks"
 	"github.com/cloudwego/eino/schema"
@@ -84,7 +84,7 @@ func main() {
 	runOpenAI(ctx)
 
 	// 2. Anthropic - NO middleware added
-	fmt.Println("2. Anthropic...")
+	fmt.Println("2. Anthropic (anthropic-sdk-go v2)...")
 	runAnthropic(ctx)
 
 	// 3. sashabaranov/go-openai - NO HTTPClient wrapping
@@ -143,18 +143,37 @@ func runAnthropic(ctx context.Context) {
 	// NO middleware - Orchestrion injects it
 	client := anthropic.NewClient()
 
-	message, err := client.Messages.New(ctx, anthropic.MessageNewParams{
+	params := anthropic.MessageNewParams{
 		Model: anthropic.ModelClaudeHaiku4_5,
 		Messages: []anthropic.MessageParam{
 			anthropic.NewUserMessage(anthropic.NewTextBlock("Say 'Hello from Anthropic' in exactly those words.")),
 		},
 		MaxTokens: 100,
-	})
+	}
+	message, err := client.Messages.New(ctx, params)
 	if err != nil {
 		log.Printf("   Anthropic error: %v", err)
 		return
 	}
-	fmt.Printf("   Response: %s\n", message.Content[0].Text)
+	for _, block := range message.Content {
+		fmt.Printf("   Response: %s\n", block.Text)
+	}
+	stream := client.Messages.NewStreaming(ctx, params)
+	defer stream.Close()
+	var streamedMessage anthropic.Message
+	for stream.Next() {
+		if err := streamedMessage.Accumulate(stream.Current()); err != nil {
+			log.Printf("   Anthropic stream event error: %v", err)
+			return
+		}
+	}
+	if err := stream.Err(); err != nil {
+		log.Printf("   Anthropic stream error: %v", err)
+		return
+	}
+	for _, block := range streamedMessage.Content {
+		fmt.Printf("   Streamed response: %s\n", block.Text)
+	}
 }
 
 func runSashabaranov(ctx context.Context) {

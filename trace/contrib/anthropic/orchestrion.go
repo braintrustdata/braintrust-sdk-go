@@ -8,4 +8,5 @@ package anthropic
 import (
 	// Dependencies used by orchestrion.yml template
 	_ "github.com/anthropics/anthropic-sdk-go/option"
+	_ "github.com/anthropics/anthropic-sdk-go/v2/option"
 )
