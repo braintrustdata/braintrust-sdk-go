@@ -74,7 +74,7 @@ Or import only the integrations you need:
 import (
     _ "github.com/DataDog/orchestrion"
     _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai"    // OpenAI (openai-go)
-    _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic" // Anthropic
+    _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic" // Anthropic (v1 and v2)
     _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/genai"     // Google GenAI
     _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/genkit"    // Firebase Genkit
     _ "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/adk"       // Google ADK
@@ -316,7 +316,7 @@ Complete working examples are available in [`examples/`](./examples/):
 
 **Getting Started:**
 - **[openai](./examples/openai/main.go)** - OpenAI tracing
-- **[anthropic](./examples/anthropic/main.go)** - Anthropic tracing
+- **[anthropic](./examples/anthropic/main.go)** - Anthropic Go SDK v2 tracing
 - **[genai](./examples/genai/main.go)** - Google Gemini tracing
 - **[genkit](./examples/genkit/main.go)** - Firebase Genkit middleware tracing
 - **[api-client](./examples/api-client/main.go)** - Generated REST client: read-only browsing, with opt-in dataset-row and paused project-automation CRUD

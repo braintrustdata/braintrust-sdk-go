@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"slices"
 	"testing"
 
 	"github.com/a2aproject/a2a-go/a2a"
@@ -13,6 +14,8 @@ import (
 	"github.com/a2aproject/a2a-go/a2asrv/eventqueue"
 	"github.com/anthropics/anthropic-sdk-go"
 	anthropicoption "github.com/anthropics/anthropic-sdk-go/option"
+	anthropicv2 "github.com/anthropics/anthropic-sdk-go/v2"
+	anthropicv2option "github.com/anthropics/anthropic-sdk-go/v2/option"
 	"github.com/firebase/genkit/go/ai"
 	"github.com/firebase/genkit/go/genkit"
 	compatopenai "github.com/firebase/genkit/go/plugins/compat_oai/openai"
@@ -290,6 +293,76 @@ func TestAnthropic(t *testing.T) {
 		}
 	}
 	require.True(t, found, "Expected anthropic.messages.create span")
+}
+
+// TestAnthropicV2 exercises the v2 client with Orchestrion-injected middleware.
+func TestAnthropicV2(t *testing.T) {
+	const prompt = "Reply with a short greeting."
+	params := anthropicv2.MessageNewParams{
+		Model:     anthropicv2.ModelClaudeHaiku4_5,
+		MaxTokens: 128,
+		Messages: []anthropicv2.MessageParam{
+			anthropicv2.NewUserMessage(anthropicv2.NewTextBlock(prompt)),
+		},
+	}
+
+	for _, tc := range []struct {
+		name      string
+		streaming bool
+		spanName  string
+	}{
+		{name: "messages", spanName: "anthropic.messages.create"},
+		{name: "streaming", streaming: true, spanName: "anthropic.messages.stream"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			exporter := setupOtel(t)
+			client := anthropicv2.NewClient(
+				anthropicv2option.WithAPIKey(providerAPIKey(t, "ANTHROPIC_API_KEY")),
+				anthropicv2option.WithHTTPClient(vcr.NewHTTPClient(t)),
+			)
+
+			var message anthropicv2.Message
+			if tc.streaming {
+				stream := client.Messages.NewStreaming(t.Context(), params)
+				defer stream.Close()
+				for stream.Next() {
+					require.NoError(t, message.Accumulate(stream.Current()))
+				}
+				require.NoError(t, stream.Err())
+			} else {
+				response, err := client.Messages.New(t.Context(), params)
+				require.NoError(t, err)
+				message = *response
+			}
+
+			require.Len(t, message.Content, 1)
+			require.NotEmpty(t, message.Content[0].Text)
+
+			// The SDK may also emit its own OpenTelemetry spans.
+			spans := slices.DeleteFunc(exporter.Flush(), func(span oteltest.Span) bool {
+				return !span.HasAttr("braintrust.span_attributes")
+			})
+			require.Len(t, spans, 1, "expected one span from the injected Anthropic middleware")
+			span := spans[0]
+			span.AssertNameIs(tc.spanName)
+			require.Equal(t, []any{map[string]any{"role": "user", "content": prompt}}, span.Input())
+			metadata := span.Metadata()
+			require.Equal(t, "anthropic", metadata["provider"])
+			require.Equal(t, string(message.Model), metadata["model"])
+			output, ok := span.Output().(map[string]any)
+			require.True(t, ok)
+			require.Equal(t, []any{map[string]any{"type": "text", "text": message.Content[0].Text}}, output["content"])
+			require.Equal(t, string(message.StopReason), output["stop_reason"])
+			metrics := span.Metrics()
+			promptTokens := message.Usage.InputTokens + message.Usage.CacheCreationInputTokens + message.Usage.CacheReadInputTokens
+			require.Equal(t, float64(promptTokens), metrics["prompt_tokens"])
+			require.Equal(t, float64(message.Usage.OutputTokens), metrics["completion_tokens"])
+			require.Equal(t, float64(promptTokens+message.Usage.OutputTokens), metrics["tokens"])
+			if tc.streaming {
+				require.Positive(t, metrics["time_to_first_token"])
+			}
+		})
+	}
 }
 
 // TestSashabaranovOpenAI verifies that orchestrion auto-injects the Braintrust

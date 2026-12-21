@@ -29,9 +29,12 @@ func TestGenerate(t *testing.T) {
 		t.Errorf("unexpected meta.name: %s", result.Meta.Name)
 	}
 
-	// Verify we have aspects from all providers
+	// Verify the generated aspects have unique IDs.
 	aspectIDs := make(map[string]bool)
 	for _, aspect := range result.Aspects {
+		if aspectIDs[aspect.ID] {
+			t.Errorf("duplicate aspect ID: %s", aspect.ID)
+		}
 		aspectIDs[aspect.ID] = true
 	}
 
@@ -39,6 +42,7 @@ func TestGenerate(t *testing.T) {
 		"openai-newclient-middleware",
 		"openai-v2-newclient-middleware",
 		"anthropic-newclient-middleware",
+		"anthropic-v2-newclient-middleware",
 		"sashabaranov-newclientwithconfig-wrap",
 		"genai-newclient-wrap",
 		"langchaingo-openai-newllm-callback",
@@ -57,28 +61,6 @@ func TestGenerate(t *testing.T) {
 	}
 	if !strings.Contains(outputStr, "AUTO-GENERATED FILE") {
 		t.Error("output should contain AUTO-GENERATED FILE comment")
-	}
-}
-
-func TestGenerateExcludesAllDirectory(t *testing.T) {
-	// The generator should NOT include aspects from all/orchestrion.yml
-	// to avoid duplication
-	contribDir := filepath.Join("..", "..", "trace", "contrib")
-
-	output, err := Generate(contribDir)
-	if err != nil {
-		t.Fatalf("Generate failed: %v", err)
-	}
-
-	var result OrchestrionConfig
-	if err := yaml.Unmarshal(output, &result); err != nil {
-		t.Fatalf("Failed to parse generated YAML: %v", err)
-	}
-
-	// Count aspects - should be exactly 24 (one per provider, plus openai-v2, 4 for adk, 10 for genkit, 1 for cloudwego/eino, 1 for bedrockruntime, and 2 for a2a)
-	// If it's more, we might be including duplicates from all/
-	if len(result.Aspects) != 24 {
-		t.Errorf("expected 24 aspects, got %d", len(result.Aspects))
 	}
 }
 

@@ -57,12 +57,14 @@ func main() {
 
 ## Anthropic
 
+The same middleware supports v1 and v2 of the Anthropic Go SDK. Import the client and its `option` package from the same major version. This example uses v2.
+
 ```go
 import (
     "context"
 
-    "github.com/anthropics/anthropic-sdk-go"
-    "github.com/anthropics/anthropic-sdk-go/option"
+    "github.com/anthropics/anthropic-sdk-go/v2"
+    "github.com/anthropics/anthropic-sdk-go/v2/option"
     traceanthropic "github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic"
 )
 

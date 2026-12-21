@@ -104,6 +104,17 @@ aspects:
                 bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic
                 option: github.com/anthropics/anthropic-sdk-go/option
               template: option.WithMiddleware(bt.NewMiddleware())
+  - id: anthropic-v2-newclient-middleware
+    join-point:
+      function-call: github.com/anthropics/anthropic-sdk-go/v2.NewClient
+    advice:
+      - append-args:
+          type: github.com/anthropics/anthropic-sdk-go/v2/option.RequestOption
+          values:
+            - imports:
+                bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic
+                option: github.com/anthropics/anthropic-sdk-go/v2/option
+              template: option.WithMiddleware(bt.NewMiddleware())
   - id: bedrockruntime-newfromconfig-wrap
     join-point:
       function-call: github.com/aws/aws-sdk-go-v2/service/bedrockruntime.NewFromConfig
