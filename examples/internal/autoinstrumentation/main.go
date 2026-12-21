@@ -1,7 +1,7 @@
 // Auto-instrumentation example using Orchestrion.
 //
 // This example demonstrates automatic tracing injection for all supported LLM providers:
-//   - OpenAI (openai-go official SDK)
+//   - OpenAI (openai-go)
 //   - Anthropic (anthropic-sdk-go v2)
 //   - sashabaranov/go-openai
 //   - LangChainGo (OpenAI provider)
@@ -35,7 +35,7 @@ import (
 	"github.com/firebase/genkit/go/ai"
 	"github.com/firebase/genkit/go/genkit"
 	"github.com/firebase/genkit/go/plugins/googlegenai"
-	"github.com/openai/openai-go"
+	"github.com/openai/openai-go/v4"
 	sashabaranov "github.com/sashabaranov/go-openai"
 	"github.com/tmc/langchaingo/llms"
 	langchainopenai "github.com/tmc/langchaingo/llms/openai"

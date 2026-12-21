@@ -31,6 +31,10 @@ func main() {
 
 ## OpenAI (openai-go)
 
+The same `traceopenai.NewMiddleware()` works with openai-go v1 through v4. This example uses v1. For newer versions, use the matching import paths for both the SDK and its `option` package, such as `github.com/openai/openai-go/v4` and `github.com/openai/openai-go/v4/option`.
+
+`traceopenai.ChatCompletionParams` returns the v1 request type. Use the request type from your SDK version when building requests for v2, v3, or v4.
+
 ```go
 import (
     "context"

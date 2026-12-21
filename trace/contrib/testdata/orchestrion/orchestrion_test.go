@@ -23,6 +23,10 @@ import (
 	openaioption "github.com/openai/openai-go/option"
 	openaiv2 "github.com/openai/openai-go/v2"
 	openaiv2option "github.com/openai/openai-go/v2/option"
+	openaiv3 "github.com/openai/openai-go/v3"
+	openaiv3option "github.com/openai/openai-go/v3/option"
+	openaiv4 "github.com/openai/openai-go/v4"
+	openaiv4option "github.com/openai/openai-go/v4/option"
 	sashabaranovopenai "github.com/sashabaranov/go-openai"
 	"github.com/stretchr/testify/require"
 	"github.com/tmc/langchaingo/llms"
@@ -177,6 +181,46 @@ func TestOpenAIV2(t *testing.T) {
 		}
 	}
 	require.True(t, found, "Expected Chat Completion span")
+}
+
+func TestOpenAIV3(t *testing.T) {
+	exporter := setupOtel(t)
+
+	// Orchestrion supplies the tracing middleware.
+	client := openaiv3.NewClient(
+		openaiv3option.WithAPIKey(providerAPIKey(t, "OPENAI_API_KEY")),
+		openaiv3option.WithHTTPClient(vcr.NewHTTPClient(t)),
+	)
+	_, err := client.Chat.Completions.New(context.Background(), openaiv3.ChatCompletionNewParams{
+		Model: "gpt-4o-mini",
+		Messages: []openaiv3.ChatCompletionMessageParamUnion{
+			openaiv3.UserMessage("Say hello"),
+		},
+	})
+	require.NoError(t, err)
+
+	span := exporter.FlushOne()
+	span.AssertNameIs("Chat Completion")
+}
+
+func TestOpenAIV4(t *testing.T) {
+	exporter := setupOtel(t)
+
+	// Orchestrion supplies the tracing middleware.
+	client := openaiv4.NewClient(
+		openaiv4option.WithAPIKey(providerAPIKey(t, "OPENAI_API_KEY")),
+		openaiv4option.WithHTTPClient(vcr.NewHTTPClient(t)),
+	)
+	_, err := client.Chat.Completions.New(context.Background(), openaiv4.ChatCompletionNewParams{
+		Model: "gpt-4o-mini",
+		Messages: []openaiv4.ChatCompletionMessageParamUnion{
+			openaiv4.UserMessage("Say hello"),
+		},
+	})
+	require.NoError(t, err)
+
+	span := exporter.FlushOne()
+	span.AssertNameIs("Chat Completion")
 }
 
 // TestA2A verifies that orchestrion auto-injects Braintrust tracing for the

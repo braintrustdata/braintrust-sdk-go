@@ -29,3 +29,29 @@ aspects:
                 bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai
                 option: github.com/openai/openai-go/v2/option
               template: option.WithMiddleware(bt.NewMiddleware())
+
+  # openai-go v3 (github.com/openai/openai-go/v3)
+  - id: openai-v3-newclient-middleware
+    join-point:
+      function-call: github.com/openai/openai-go/v3.NewClient
+    advice:
+      - append-args:
+          type: github.com/openai/openai-go/v3/option.RequestOption
+          values:
+            - imports:
+                bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai
+                option: github.com/openai/openai-go/v3/option
+              template: option.WithMiddleware(bt.NewMiddleware())
+
+  # openai-go v4 (github.com/openai/openai-go/v4)
+  - id: openai-v4-newclient-middleware
+    join-point:
+      function-call: github.com/openai/openai-go/v4.NewClient
+    advice:
+      - append-args:
+          type: github.com/openai/openai-go/v4/option.RequestOption
+          values:
+            - imports:
+                bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/openai
+                option: github.com/openai/openai-go/v4/option
+              template: option.WithMiddleware(bt.NewMiddleware())

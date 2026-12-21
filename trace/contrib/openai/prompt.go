@@ -10,7 +10,7 @@ import (
 )
 
 // ChatCompletionParams converts a rendered Braintrust prompt into request
-// parameters for the OpenAI Go client.
+// parameters for the OpenAI Go v1 client.
 //
 //	built, err := p.Build(map[string]any{"input": article})
 //	if err != nil {
