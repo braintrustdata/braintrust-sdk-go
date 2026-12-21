@@ -26,7 +26,7 @@ func main() {
 	}
 
 	// The SDK-configured HTTP exporter sends a braintrust-sdk-go product
-	// token in User-Agent when ForceFlush uploads this span to Braintrust.
+	// token in X-BT-User-Agent when ForceFlush uploads this span to Braintrust.
 	// The exported context.span_origin records braintrust.sdk.go and, when
 	// available, its version. Instrumentation comes from this OTel scope.
 	tracer := bt.Tracer("my-app", oteltrace.WithInstrumentationVersion("1.0.0"))

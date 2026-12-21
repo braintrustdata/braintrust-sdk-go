@@ -33,25 +33,28 @@ func TestS3UploaderEndToEnd(t *testing.T) {
 
 		switch {
 		case r.URL.Path == "/api/apikey/login":
-			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
+			assert.Equal(t, "braintrust-sdk-go/devel", r.Header.Get("X-BT-User-Agent"))
+			assert.Equal(t, "Go-http-client/1.1", r.UserAgent())
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"org_info":[{"id":"org-123","name":"test-org"}]}`))
 
 		case r.URL.Path == "/attachment" && r.Method == http.MethodPost:
-			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
+			assert.Equal(t, "braintrust-sdk-go/devel", r.Header.Get("X-BT-User-Agent"))
+			assert.Equal(t, "Go-http-client/1.1", r.UserAgent())
 			body, _ := io.ReadAll(r.Body)
 			_ = json.Unmarshal(body, &attachmentReqBody)
 			w.Header().Set("Content-Type", "application/json")
 			_, _ = w.Write([]byte(`{"signedUrl":"` + serverURL + `/upload","headers":{"x-custom":"val"}}`))
 
 		case r.URL.Path == "/upload" && r.Method == http.MethodPut:
-			assert.NotContains(t, r.UserAgent(), "braintrust-sdk-go/")
+			assert.Empty(t, r.Header.Get("X-BT-User-Agent"))
 			uploadedData, _ = io.ReadAll(r.Body)
 			uploadedContentType = r.Header.Get("Content-Type")
 			w.WriteHeader(http.StatusOK)
 
 		case r.URL.Path == "/attachment/status" && r.Method == http.MethodPost:
-			assert.Equal(t, "braintrust-sdk-go/devel", r.UserAgent())
+			assert.Equal(t, "braintrust-sdk-go/devel", r.Header.Get("X-BT-User-Agent"))
+			assert.Equal(t, "Go-http-client/1.1", r.UserAgent())
 			body, _ := io.ReadAll(r.Body)
 			var req map[string]any
 			_ = json.Unmarshal(body, &req)

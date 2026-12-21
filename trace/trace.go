@@ -876,9 +876,8 @@ func getHTTPOtelOpts(fullURL, apiKey string) ([]otlptracehttp.Option, error) {
 		otlptracehttp.WithEndpoint(urlWithoutProtocol),
 		otlptracehttp.WithURLPath("/otel/v1/traces"),
 		otlptracehttp.WithHeaders(map[string]string{
-			"Authorization": "Bearer " + apiKey,
-			// Keep the upstream exporter identity alongside the SDK product token.
-			"User-Agent": "OTel OTLP Exporter Go/" + otlptrace.Version() + " " + sdkinfo.UserAgent(),
+			"Authorization":         "Bearer " + apiKey,
+			sdkinfo.UserAgentHeader: sdkinfo.UserAgent(),
 		}),
 		otlptracehttp.WithCompression(otlptracehttp.GzipCompression),
 	}

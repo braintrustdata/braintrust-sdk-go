@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"time"
 
-	"github.com/braintrustdata/braintrust-sdk-go/internal/sdkinfo"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
 
@@ -163,7 +162,6 @@ func (c *Client) Client() *http.Client {
 // Do executes the HTTP request with auth, error checking, and logging.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
-	sdkinfo.SetDefaultUserAgent(req)
 
 	// Log request
 	start := time.Now()
@@ -173,7 +171,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	c.logRequestBody(req)
 
 	// Execute request
-	resp, err := c.httpClient.Do(req)
+	resp, err := DoBraintrustRequest(c.httpClient, req)
 	if err != nil {
 		c.logger.Debug("http request failed",
 			"method", req.Method,

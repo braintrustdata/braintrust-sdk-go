@@ -40,9 +40,9 @@ func TestBuildVersion(t *testing.T) {
 		{
 			name: "versioned replacement",
 			info: debug.BuildInfo{Deps: []*debug.Module{{
-				Path: modulePath, Version: release, Replace: &debug.Module{Path: "example.com/sdk-go", Version: "v0.26.1"},
+				Path: modulePath, Version: release, Replace: &debug.Module{Path: "example.com/sdk-go", Version: "v0.26.1-rc.1"},
 			}}},
-			want: "v0.26.1",
+			want: "v0.26.1-rc.1",
 		},
 		{
 			name: "no version metadata",

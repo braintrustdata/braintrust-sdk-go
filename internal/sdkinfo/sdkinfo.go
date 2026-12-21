@@ -1,10 +1,10 @@
 // Package sdkinfo identifies the Braintrust Go SDK from Go build metadata.
 package sdkinfo
 
-import (
-	"net/http"
-	"runtime/debug"
-)
+import "runtime/debug"
+
+// UserAgentHeader is the Braintrust SDK identification header.
+const UserAgentHeader = "X-BT-User-Agent"
 
 const modulePath = "github.com/braintrustdata/braintrust-sdk-go"
 
@@ -28,14 +28,6 @@ func UserAgent() string {
 		return "braintrust-sdk-go/devel"
 	}
 	return "braintrust-sdk-go/" + version
-}
-
-// SetDefaultUserAgent identifies SDK requests while respecting caller headers,
-// including an explicit empty value that suppresses the header.
-func SetDefaultUserAgent(req *http.Request) {
-	if _, ok := req.Header["User-Agent"]; !ok {
-		req.Header.Set("User-Agent", UserAgent())
-	}
 }
 
 func buildVersion(info *debug.BuildInfo) string {
