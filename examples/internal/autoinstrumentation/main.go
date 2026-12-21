@@ -1,7 +1,7 @@
 // Auto-instrumentation example using Orchestrion.
 //
 // This example demonstrates automatic tracing injection for all supported LLM providers:
-//   - OpenAI (openai-go v3 and v4)
+//   - OpenAI (openai-go)
 //   - Anthropic (anthropic-sdk-go v2)
 //   - sashabaranov/go-openai
 //   - LangChainGo (OpenAI provider)
@@ -81,7 +81,7 @@ func main() {
 	fmt.Println()
 
 	// 1. OpenAI (openai-go) - NO middleware added
-	fmt.Println("1. OpenAI (openai-go v3 and v4)...")
+	fmt.Println("1. OpenAI (openai-go)...")
 	runOpenAIV3(ctx)
 	runOpenAIV4(ctx)
 
