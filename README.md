@@ -128,8 +128,6 @@ func main() {
 
 That's it! Your LLM client calls are now automatically traced. No middleware or wrapper code needed in your application.
 
-For the official OpenAI Go SDK, Orchestrion adds tracing middleware to `openai.NewClient` in v1, v2, v3, and v4. See the [auto-instrumentation example](./examples/internal/autoinstrumentation) for v3 and v4.
-
 ### Manual Instrumentation
 
 If you prefer explicit control, you can add tracing middleware manually to your LLM clients. See the [Manual Instrumentation Guide](./trace/contrib/README.md) for detailed examples with OpenAI, Anthropic, Google Gemini, and other providers.
