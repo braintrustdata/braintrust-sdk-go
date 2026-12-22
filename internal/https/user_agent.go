@@ -11,9 +11,8 @@ import (
 // DoBraintrustRequest sends a request to a configured Braintrust endpoint.
 // The SDK header follows same-origin redirects only.
 func DoBraintrustRequest(client *http.Client, req *http.Request) (*http.Response, error) {
-	header := http.CanonicalHeaderKey(sdkinfo.UserAgentHeader)
-	if _, ok := req.Header[header]; !ok {
-		req.Header.Set(header, sdkinfo.UserAgent())
+	if _, ok := req.Header[sdkinfo.UserAgentHeader]; !ok {
+		req.Header.Set(sdkinfo.UserAgentHeader, sdkinfo.UserAgent())
 	}
 
 	// Preserve the client's transport, timeout, jar, and redirect decisions.
@@ -30,7 +29,7 @@ func DoBraintrustRequest(client *http.Client, req *http.Request) (*http.Response
 
 		origin := via[0].URL
 		if next.URL.Scheme != origin.Scheme || !strings.EqualFold(next.URL.Host, origin.Host) {
-			next.Header.Del(header)
+			next.Header.Del(sdkinfo.UserAgentHeader)
 		}
 		return nil
 	}

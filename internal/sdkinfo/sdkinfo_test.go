@@ -7,6 +7,12 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+func TestUserAgentForVersion(t *testing.T) {
+	require.Equal(t, "braintrust-sdk-go/devel", userAgentForVersion(""))
+	require.Equal(t, "braintrust-sdk-go/v0.26.0", userAgentForVersion("v0.26.0"))
+	require.Equal(t, "braintrust-sdk-go/v0.26.1-rc.1", userAgentForVersion("v0.26.1-rc.1"))
+}
+
 func TestBuildVersion(t *testing.T) {
 	const release = "v0.26.0"
 	for _, tt := range []struct {
