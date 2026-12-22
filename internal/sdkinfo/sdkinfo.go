@@ -6,8 +6,8 @@ import (
 	"runtime/debug"
 )
 
-// UserAgentHeader is X-BT-User-Agent in net/http's canonical form.
-const UserAgentHeader = "X-Bt-User-Agent"
+// UserAgentHeader is the Braintrust SDK identification header.
+const UserAgentHeader = "x-bt-user-agent"
 
 const (
 	sdkName    = "braintrust-sdk-go"

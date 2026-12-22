@@ -22,7 +22,7 @@ type workflowInsertObserver struct {
 
 func (o *workflowInsertObserver) RoundTrip(req *http.Request) (*http.Response, error) {
 	if req.Method == http.MethodPost && strings.HasSuffix(req.URL.Path, "/insert") {
-		o.userAgents = append(o.userAgents, req.Header.Get("X-BT-User-Agent"))
+		o.userAgents = append(o.userAgents, req.Header.Get("x-bt-user-agent"))
 	}
 	return o.next.RoundTrip(req)
 }

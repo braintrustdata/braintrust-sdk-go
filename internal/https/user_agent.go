@@ -8,10 +8,12 @@ import (
 	"github.com/braintrustdata/braintrust-sdk-go/internal/sdkinfo"
 )
 
+var canonicalUserAgentHeader = http.CanonicalHeaderKey(sdkinfo.UserAgentHeader)
+
 // DoBraintrustRequest sends a request to a configured Braintrust endpoint.
 // The SDK header follows same-origin redirects only.
 func DoBraintrustRequest(client *http.Client, req *http.Request) (*http.Response, error) {
-	if _, ok := req.Header[sdkinfo.UserAgentHeader]; !ok {
+	if _, ok := req.Header[canonicalUserAgentHeader]; !ok {
 		req.Header.Set(sdkinfo.UserAgentHeader, sdkinfo.UserAgent())
 	}
 

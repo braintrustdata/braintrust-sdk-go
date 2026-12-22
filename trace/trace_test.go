@@ -785,7 +785,7 @@ func TestHTTPOtelOptsHeaders(t *testing.T) {
 	assert.Equal(t, "gzip", header.Get("Content-Encoding"))
 	assert.Equal(t, "Bearer test-api-key", header.Get("Authorization"))
 	assert.Equal(t, "OTel OTLP Exporter Go/"+otlptrace.Version(), header.Get("User-Agent"))
-	assert.Equal(t, "braintrust-sdk-go/devel", header.Get("X-BT-User-Agent"))
+	assert.Equal(t, "braintrust-sdk-go/devel", header.Get("x-bt-user-agent"))
 	assert.NoError(t, tp.Shutdown(context.Background()))
 }
 
