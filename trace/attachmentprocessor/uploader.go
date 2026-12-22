@@ -13,6 +13,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/braintrustdata/braintrust-sdk-go/internal/https"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 )
 
@@ -394,7 +395,7 @@ func (u *S3Uploader) resolveOrgID() (string, error) {
 	}
 	req.Header.Set("Authorization", "Bearer "+u.cfg.APIKey)
 
-	resp, err := u.cfg.HTTPClient.Do(req)
+	resp, err := https.DoBraintrustRequest(u.cfg.HTTPClient, req)
 	if err != nil {
 		return "", fmt.Errorf("login request failed: %w", err)
 	}
@@ -441,7 +442,7 @@ func (u *S3Uploader) requestUploadURL(orgID string, ref Reference) (signedURL st
 	}
 
 	reqURL := strings.TrimRight(u.cfg.APIURL, "/") + "/attachment"
-	respBody, err := u.doWithRetry(http.MethodPost, reqURL, "application/json", body, true)
+	respBody, err := u.doBraintrustRequestWithRetry(reqURL, body)
 	if err != nil {
 		return "", nil, err
 	}
@@ -473,7 +474,7 @@ func (u *S3Uploader) uploadToSignedURL(signedURL string, headers map[string]stri
 	}
 	addProviderSpecificHeaders(signedURL, req)
 
-	resp, err := u.doRequestWithRetry(req)
+	resp, err := u.doRequestWithRetry(req, u.cfg.HTTPClient.Do)
 	if err != nil {
 		return err
 	}
@@ -508,24 +509,24 @@ func (u *S3Uploader) reportStatus(key, status, errMsg string) {
 	}
 
 	reqURL := strings.TrimRight(u.cfg.APIURL, "/") + "/attachment/status"
-	if _, err := u.doWithRetry(http.MethodPost, reqURL, "application/json", body, true); err != nil {
+	if _, err := u.doBraintrustRequestWithRetry(reqURL, body); err != nil {
 		u.log.Warn("failed to report attachment status", "key", key, "status", status, "error", err)
 	}
 }
 
 // ── HTTP helpers ───────────────────────────────────────────────────
 
-func (u *S3Uploader) doWithRetry(method, reqURL, contentType string, body []byte, auth bool) ([]byte, error) {
-	req, err := http.NewRequestWithContext(context.Background(), method, reqURL, bytes.NewReader(body))
+func (u *S3Uploader) doBraintrustRequestWithRetry(reqURL string, body []byte) ([]byte, error) {
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodPost, reqURL, bytes.NewReader(body))
 	if err != nil {
 		return nil, err
 	}
-	req.Header.Set("Content-Type", contentType)
-	if auth {
-		req.Header.Set("Authorization", "Bearer "+u.cfg.APIKey)
-	}
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Authorization", "Bearer "+u.cfg.APIKey)
 
-	resp, err := u.doRequestWithRetry(req)
+	resp, err := u.doRequestWithRetry(req, func(req *http.Request) (*http.Response, error) {
+		return https.DoBraintrustRequest(u.cfg.HTTPClient, req)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -542,7 +543,7 @@ func (u *S3Uploader) doWithRetry(method, reqURL, contentType string, body []byte
 	return respBody, nil
 }
 
-func (u *S3Uploader) doRequestWithRetry(req *http.Request) (*http.Response, error) {
+func (u *S3Uploader) doRequestWithRetry(req *http.Request, send func(*http.Request) (*http.Response, error)) (*http.Response, error) {
 	var lastErr error
 	backoff := u.cfg.InitialBackoff
 
@@ -571,7 +572,7 @@ func (u *S3Uploader) doRequestWithRetry(req *http.Request) (*http.Response, erro
 			req.Body = body
 		}
 
-		resp, err := u.cfg.HTTPClient.Do(req)
+		resp, err := send(req)
 		if err != nil {
 			lastErr = err
 			continue

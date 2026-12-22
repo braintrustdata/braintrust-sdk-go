@@ -31,7 +31,6 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
-	"runtime/debug"
 	"slices"
 	"strings"
 	"sync"
@@ -47,6 +46,7 @@ import (
 
 	"github.com/braintrustdata/braintrust-sdk-go/config"
 	"github.com/braintrustdata/braintrust-sdk-go/internal/auth"
+	"github.com/braintrustdata/braintrust-sdk-go/internal/sdkinfo"
 	"github.com/braintrustdata/braintrust-sdk-go/logger"
 	"github.com/braintrustdata/braintrust-sdk-go/trace/attachmentprocessor"
 )
@@ -526,7 +526,7 @@ func spanOriginContextJSON(span sdktrace.ReadOnlySpan, environment *SpanOriginEn
 		origin["name"] = "braintrust.sdk.go"
 	}
 	if _, exists := origin["version"]; !exists && origin["name"] == "braintrust.sdk.go" {
-		if version := sdkVersion(); version != "" {
+		if version := sdkinfo.Version(); version != "" {
 			origin["version"] = version
 		}
 	}
@@ -564,24 +564,6 @@ func spanOriginContextJSON(span sdktrace.ReadOnlySpan, environment *SpanOriginEn
 		return "{}"
 	}
 	return string(data)
-}
-
-func sdkVersion() string {
-	if info, ok := debug.ReadBuildInfo(); ok {
-		if info.Main.Path == "github.com/braintrustdata/braintrust-sdk-go" && isReleaseVersion(info.Main.Version) {
-			return info.Main.Version
-		}
-		for _, dep := range info.Deps {
-			if dep.Path == "github.com/braintrustdata/braintrust-sdk-go" && isReleaseVersion(dep.Version) {
-				return dep.Version
-			}
-		}
-	}
-	return ""
-}
-
-func isReleaseVersion(version string) bool {
-	return version != "" && version != "(devel)"
 }
 
 func resolveEnvironment(explicit *SpanOriginEnvironment) *SpanOriginEnvironment {
@@ -894,7 +876,8 @@ func getHTTPOtelOpts(fullURL, apiKey string) ([]otlptracehttp.Option, error) {
 		otlptracehttp.WithEndpoint(urlWithoutProtocol),
 		otlptracehttp.WithURLPath("/otel/v1/traces"),
 		otlptracehttp.WithHeaders(map[string]string{
-			"Authorization": "Bearer " + apiKey,
+			"Authorization":         "Bearer " + apiKey,
+			sdkinfo.UserAgentHeader: sdkinfo.UserAgent(),
 		}),
 		otlptracehttp.WithCompression(otlptracehttp.GzipCompression),
 	}

@@ -757,10 +757,12 @@ func TestPermalink_NoopSpan(t *testing.T) {
 	noopSpan.End()
 }
 
-func TestHTTPOtelOptsEnableGzipCompression(t *testing.T) {
-	contentEncoding := make(chan string, 1)
+// Use a local HTTP receiver to inspect the gzip-compressed OTLP request on
+// the wire. The generated protobuf contains unique trace and span IDs.
+func TestHTTPOtelOptsHeaders(t *testing.T) {
+	headers := make(chan http.Header, 1)
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		contentEncoding <- r.Header.Get("Content-Encoding")
+		headers <- r.Header.Clone()
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer server.Close()
@@ -779,7 +781,11 @@ func TestHTTPOtelOptsEnableGzipCompression(t *testing.T) {
 	span.End()
 
 	assert.NoError(t, tp.ForceFlush(context.Background()))
-	assert.Equal(t, "gzip", <-contentEncoding)
+	header := <-headers
+	assert.Equal(t, "gzip", header.Get("Content-Encoding"))
+	assert.Equal(t, "Bearer test-api-key", header.Get("Authorization"))
+	assert.Equal(t, "OTel OTLP Exporter Go/"+otlptrace.Version(), header.Get("User-Agent"))
+	assert.Equal(t, "braintrust-sdk-go/devel", header.Get("x-bt-user-agent"))
 	assert.NoError(t, tp.Shutdown(context.Background()))
 }
 

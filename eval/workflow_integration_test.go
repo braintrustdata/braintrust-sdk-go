@@ -3,6 +3,8 @@ package eval
 import (
 	"context"
 	"encoding/json"
+	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -13,12 +15,31 @@ import (
 	"github.com/braintrustdata/braintrust-sdk-go/internal/vcr"
 )
 
+type workflowInsertObserver struct {
+	next       http.RoundTripper
+	userAgents []string
+}
+
+func (o *workflowInsertObserver) RoundTrip(req *http.Request) (*http.Response, error) {
+	if req.Method == http.MethodPost && strings.HasSuffix(req.URL.Path, "/insert") {
+		o.userAgents = append(o.userAgents, req.Header.Get("x-bt-user-agent"))
+	}
+	return o.next.RoundTrip(req)
+}
+
 // Records the real Braintrust insert/fetch lifecycle. This test intentionally
 // does not substitute a fake HTTP server when credentials/cassettes are absent.
 func TestWorkflowExperimentIntegration(t *testing.T) {
 	ctx := context.Background()
 	httpClient := vcr.GetHTTPSClient(t)
-	apiClient := https.NewGenerated(httpClient)
+	// Capture outgoing native inserts before VCR replays the API responses.
+	client := *httpClient.Client()
+	observer := &workflowInsertObserver{next: client.Transport}
+	if observer.next == nil {
+		observer.next = http.DefaultTransport
+	}
+	client.Transport = observer
+	apiClient := https.NewGenerated(https.NewWrappedClient(httpClient.APIKey(), httpClient.BaseURL(), &client, logger.NewFailTestLogger(t)))
 	session := auth.NewTestSession(auth.TestAPIKey, "org-test", "Test Org", "https://api.braintrust.dev", "https://www.braintrust.dev", "https://www.braintrust.dev", logger.NewFailTestLogger(t))
 	evaluator := NewEvaluatorWithClient[string, string](session, nil, apiClient, integrationTestProject)
 	store := NewWorkflowEvalMemoryStore()
@@ -48,6 +69,7 @@ func TestWorkflowExperimentIntegration(t *testing.T) {
 	t.Cleanup(func() {
 		require.NoError(t, closeFixtureResponse(apiClient.DeleteExperimentId(ctx, result.ExperimentID)))
 	})
+	require.Equal(t, []string{"braintrust-sdk-go/devel"}, observer.userAgents)
 	fetch := func() []map[string]any {
 		t.Helper()
 		resp, err := apiClient.PostExperimentIdFetchWithBody(ctx, result.ExperimentID, "application/json", fixtureBody(t, map[string]any{"limit": 100}))
@@ -84,4 +106,5 @@ func TestWorkflowExperimentIntegration(t *testing.T) {
 	scores, ok := final[0]["scores"].(map[string]any)
 	require.True(t, ok)
 	require.Equal(t, 1.0, scores["correct"])
+	require.Equal(t, []string{"braintrust-sdk-go/devel", "braintrust-sdk-go/devel"}, observer.userAgents)
 }

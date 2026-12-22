@@ -161,7 +161,6 @@ func (c *Client) Client() *http.Client {
 
 // Do executes the HTTP request with auth, error checking, and logging.
 func (c *Client) Do(req *http.Request) (*http.Response, error) {
-	// Add auth header
 	req.Header.Set("Authorization", "Bearer "+c.apiKey)
 
 	// Log request
@@ -172,7 +171,7 @@ func (c *Client) Do(req *http.Request) (*http.Response, error) {
 	c.logRequestBody(req)
 
 	// Execute request
-	resp, err := c.httpClient.Do(req)
+	resp, err := DoBraintrustRequest(c.httpClient, req)
 	if err != nil {
 		c.logger.Debug("http request failed",
 			"method", req.Method,
