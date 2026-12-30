@@ -5,7 +5,6 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
-	"slices"
 	"testing"
 
 	"github.com/a2aproject/a2a-go/a2a"
@@ -382,11 +381,9 @@ func TestAnthropicV2(t *testing.T) {
 			require.Len(t, message.Content, 1)
 			require.NotEmpty(t, message.Content[0].Text)
 
-			// The SDK may also emit its own OpenTelemetry spans.
-			spans := slices.DeleteFunc(exporter.Flush(), func(span oteltest.Span) bool {
-				return !span.HasAttr("braintrust.span_attributes")
-			})
-			require.Len(t, spans, 1, "expected one span from the injected Anthropic middleware")
+			// The SDK's own OpenTelemetry span would duplicate the middleware's.
+			spans := exporter.Flush()
+			require.Len(t, spans, 1, "expected only the span from the injected Anthropic middleware")
 			span := spans[0]
 			span.AssertNameIs(tc.spanName)
 			require.Equal(t, []any{map[string]any{"role": "user", "content": prompt}}, span.Input())
