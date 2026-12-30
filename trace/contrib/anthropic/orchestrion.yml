@@ -27,3 +27,6 @@ aspects:
                 bt: github.com/braintrustdata/braintrust-sdk-go/trace/contrib/anthropic
                 option: github.com/anthropics/anthropic-sdk-go/v2/option
               template: option.WithMiddleware(bt.NewMiddleware())
+            - imports:
+                option: github.com/anthropics/anthropic-sdk-go/v2/option
+              template: option.WithoutOpenTelemetry()

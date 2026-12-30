@@ -86,6 +86,17 @@ func main() {
 }
 ```
 
+Anthropic's SDK emits its own OpenTelemetry span for each API call from v1.81.0 on, and in every v2 release. These spans duplicate the ones from the Braintrust middleware, so turn them off when you create the client:
+
+```go
+client := anthropic.NewClient(
+    option.WithMiddleware(traceanthropic.NewMiddleware()),
+    option.WithoutOpenTelemetry(),
+)
+```
+
+Automatic instrumentation does this for v2 clients. For v1 clients from v1.81.0 on, pass the option yourself or set `ANTHROPIC_OPEN_TELEMETRY=false`.
+
 ## Google Gemini
 
 ```go
